@@ -62,7 +62,7 @@ O código de saída é `0` para aprovado, `1` para reprovado e `2` para erro. No
 
 ## 🧠 Como funciona
 
-<p align="center"><img src="docs/pipeline.svg" alt="Pipeline: preparar, detectar (YOLO), casar, medir, residual, texto (OCR), erro × dado, veredito e relatório" width="900"></p>
+<p align="center"><img src="docs/pipeline.svg" alt="Pipeline: preparar, detectar (YOLO), casar, medir, residual, texto (OCR), erro × dado, veredito e relatório" width="100%"></p>
 
 Cada divergência recebe um de três níveis:
 
