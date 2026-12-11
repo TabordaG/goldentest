@@ -7,3 +7,7 @@ avaliacao/relatorios/
 
 # dados locais de teste
 .dados_teste/
+
+# saída do PyInstaller
+build/
+dist/

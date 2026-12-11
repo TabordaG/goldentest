@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass, field
 import numpy as np
 import cv2
-from skimage.color import deltaE_ciede2000
+from .cor import deltaE_ciede2000
 
 from . import ocr
 from .tipos import Divergencia

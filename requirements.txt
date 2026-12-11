@@ -1,9 +1,7 @@
 # Para rodar (os modelos são ONNX: não precisa de PyTorch)
 onnxruntime>=1.18
-opencv-python
+opencv-python-headless   # sem janelas do OpenCV: menor e roda em servidor Linux
 numpy
-scipy
-scikit-image
 pyyaml
 pillow
 # interface

@@ -1,7 +1,7 @@
 """Etapas 6 e 7: medidas de cada componente (posição, tamanho, cor) e confirmação por pixels."""
 import numpy as np
 import cv2
-from skimage.color import deltaE_ciede2000
+from .cor import deltaE_ciede2000
 
 
 def cinza(img):

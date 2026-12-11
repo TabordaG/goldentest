@@ -38,6 +38,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     try:
+        from . import modelos
+        if not modelos.prontos():                # primeira vez (executável): baixa os modelos da Release
+            print(f"Baixando os modelos ({modelos.estado['total'] / 1e6:.0f} MB) para {modelos.pasta()} ...",
+                  flush=True)
+            if not modelos.garantir():
+                raise RuntimeError(f"não consegui baixar os modelos: {modelos.estado['erro']}")
         cfg = config.carregar(a.config)
         if a.cmd == "comparar":
             saida = a.saida or str(Path("relatorios") / Path(a.app).stem)

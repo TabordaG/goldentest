@@ -35,7 +35,7 @@ python -m venv .venv
 $env:GOLDENTEST_PYTHON = "$PWD\.venv\Scripts\python.exe"
 ```
 Os modelos já vêm em `modelos/`, em **ONNX**: o YOLO (`v5_etapa2.onnx`) e o OCR (`ocr/latin_g2.onnx` + `latin_g2.json`).
-Eles rodam com o `onnxruntime`, na CPU, **sem PyTorch**. A instalação fica leve: cerca de 400 MB em vez de vários GB.
+Eles rodam com o `onnxruntime`, na CPU, **sem PyTorch**. A instalação fica leve: cerca de 270 MB em vez de vários GB.
 Uma comparação leva de 1,5 a 2,5 s.
 
 ### Por que ONNX
@@ -46,6 +46,25 @@ do YOLO saíram idênticas (diferença 0,00 px) e o OCR leu os mesmos 550 de 550
 A avaliação completa dá os mesmos números.
 Para converter de novo (por exemplo, depois de treinar outro modelo): `pip install -r requirements-dev.txt` e
 `python ferramentas/exportar_onnx.py`. Um `.pt` ainda funciona em `modelo:` (config), se o ultralytics estiver instalado.
+
+## Executável (sem instalar Python)
+Baixe em **Releases** o arquivo do seu sistema: `GoldenTest-windows-x64.zip` ou `GoldenTest-linux-x64.tar.gz`.
+Descompacte o arquivo. A pasta `GoldenTest/` traz dois programas:
+- **`GoldenTest`**: abre a interface. No Linux sem motor de janela (GTK/Qt), abre no navegador.
+- **`goldentest-cli`**: linha de comando, com os mesmos comandos `comparar` e `lote` da seção abaixo.
+  O código de saída é 0 = aprovado, 1 = reprovado e 2 = erro, para usar na esteira de CI.
+
+Os modelos não vão dentro do arquivo. Na primeira vez o programa baixa 54 MB da Release `modelos-v2`, confere o
+SHA-256 e guarda os modelos na pasta do usuário: `%LOCALAPPDATA%\GoldenTest\modelos` no Windows,
+`~/.local/share/goldentest/modelos` no Linux. Descompactada, a pasta tem cerca de 220 MB.
+
+Os executáveis são gerados pelo GitHub Actions (`.github/workflows/executaveis.yml`) em todo push na `main`, como
+artefato da execução. Uma tag `v*` publica também numa Release. Antes de gerar, o workflow roda os testes; depois,
+testa o próprio executável, que baixa os modelos e compara dois exemplos. Para gerar localmente:
+```powershell
+pip install -r requirements.txt pyinstaller
+pyinstaller goldentest.spec --noconfirm      # resultado em dist/GoldenTest/
+```
 
 ## Interface gráfica
 ```powershell
@@ -164,13 +183,14 @@ Sem OCR o software também reprovava os 20, mas descrevia todos como cor, removi
 
 ## Estrutura
 ```
-goldentest/   preparar · detectar (+ onnx_yolo) · casar · comparar · residual · ocr (+ onnx_ocr) · veredito · relatorio · nucleo · __main__
+goldentest/   preparar · detectar (+ onnx_yolo) · casar · comparar · residual · cor (ΔE2000) · ocr (+ onnx_ocr) · veredito · relatorio · nucleo · __main__
               dinamico (erro × dado do cenário) · api (API local) · app (abre a janela) · modelos · web/ (a interface)
 config/       tolerancias.yaml
 modelos.json  versão, endereço e SHA-256 dos modelos da Release
 modelos/      v5_etapa2.onnx (YOLO11s treinado na V5) · ocr/latin_g2.onnx + .json (EasyOCR) — usados pelo programa
               v5_etapa2.pt · ocr/latin_g2.pth — originais em PyTorch, só para converter de novo
-ferramentas/  exportar_onnx.py (PyTorch → ONNX)
+ferramentas/  exportar_onnx.py (PyTorch → ONNX) · entrada.py (início do executável) · icone.ico/.png
+goldentest.spec  receita do PyInstaller · .github/workflows/executaveis.yml (Windows e Linux)
 avaliacao/    gerar_pares.py · gerar_exemplo_real.py · gerar_dinamico.py · rodar_avaliacao.py · pares*/ gt*/ (gabarito)
 exemplos/     home_real_* (exemplo inicial: dados reais + 3 erros) · signin_* (outra proporção, fiel e com bug) · home_*
 tests/        teste_basico.py · teste_api.py

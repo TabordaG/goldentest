@@ -1,0 +1,85 @@
+# Gera os executáveis do GoldenTest (Windows e Linux) com o PyInstaller.
+#  - Em todo push na main e pelo botão "Run workflow": testa, gera e guarda os arquivos como artefato da execução.
+#  - Numa tag v* (ex.: git tag v0.5.0 && git push origin v0.5.0): também publica numa Release com esse nome.
+name: Executáveis
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  construir:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            nome: GoldenTest-windows-x64
+          - os: ubuntu-22.04
+            nome: GoldenTest-linux-x64
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller httpx
+
+      - name: Testes
+        run: |
+          python tests/teste_basico.py
+          python tests/teste_api.py
+
+      - name: Gerar executável
+        run: pyinstaller goldentest.spec --noconfirm
+
+      - name: Testar o executável (baixa os modelos da Release e compara o exemplo)
+        shell: bash
+        run: |
+          export GOLDENTEST_DADOS="$RUNNER_TEMP/dados"
+          set +e
+          ./dist/GoldenTest/goldentest-cli comparar exemplos/home_real_figma.png exemplos/home_real_app.png --saida "$RUNNER_TEMP/rel"
+          codigo=$?
+          set -e
+          echo "código de saída: $codigo (esperado 1 = reprovado)"
+          test "$codigo" = "1"
+          ./dist/GoldenTest/goldentest-cli comparar exemplos/signin_figma.png exemplos/signin_app_ok.png --saida "$RUNNER_TEMP/rel2"
+
+      - name: Empacotar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/GoldenTest -DestinationPath "${{ matrix.nome }}.zip"
+
+      - name: Empacotar (Linux)
+        if: runner.os == 'Linux'
+        run: tar -czf "${{ matrix.nome }}.tar.gz" -C dist GoldenTest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nome }}
+          path: ${{ matrix.nome }}.*
+          retention-days: 30
+
+      - name: Publicar na Release da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "GoldenTest $GITHUB_REF_NAME" \
+              --notes "Baixe o arquivo do seu sistema, descompacte e abra GoldenTest (interface) ou use goldentest-cli (linha de comando). Na primeira vez o programa baixa os modelos (54 MB)." || true   # o outro sistema pode ter criado ao mesmo tempo
+          gh release upload "$GITHUB_REF_NAME" ${{ matrix.nome }}.* --clobber
