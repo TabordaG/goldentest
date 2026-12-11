@@ -62,19 +62,7 @@ O código de saída é `0` para aprovado, `1` para reprovado e `2` para erro. No
 
 ## 🧠 Como funciona
 
-```mermaid
-flowchart LR
-  A[Figma PNG] --> P[Preparar<br/>escala · barra de status · alinhamento]
-  B[Print do app] --> P
-  P --> D[Detectar<br/>YOLO11s · 8 classes]
-  D --> C[Casar<br/>correlação de imagem]
-  C --> M[Medir<br/>posição · tamanho · ΔE2000]
-  M --> R[Residual<br/>o que o detector não separou]
-  R --> T[Texto<br/>OCR pt/en]
-  T --> Z[Erro × dado<br/>do cenário]
-  Z --> V{Veredito}
-  V --> H[Relatório<br/>HTML · JSON · PNG]
-```
+<p align="center"><img src="docs/pipeline.svg" alt="Pipeline: preparar, detectar (YOLO), casar, medir, residual, texto (OCR), erro × dado, veredito e relatório" width="900"></p>
 
 Cada divergência recebe um de três níveis:
 
