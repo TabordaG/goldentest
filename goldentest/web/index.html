@@ -9,10 +9,10 @@
 </head>
 <body>
 <header class="topo">
-  <div class="marca"><span class="logo">✓</span> GoldenTest <small id="versao"></small></div>
+  <div class="marca"><span class="logo" data-ic="check"></span> GoldenTest <small id="versao"></small></div>
   <nav>
-    <button class="aba ativa" data-aba="comparar">Comparar</button>
-    <button class="aba" data-aba="lote">Lote</button>
+    <button class="aba ativa" data-aba="visualizar">Visualizar</button>
+    <button class="aba" data-aba="importar">Importar</button>
     <button class="aba" data-aba="config">Configurações</button>
   </nav>
   <div class="estado" id="estado" title="Situação dos modelos"><span class="ponto"></span><span id="estado-texto">Verificando…</span></div>
@@ -21,7 +21,7 @@
 <!-- preparação (primeira vez: baixa os modelos) -->
 <div id="preparo" class="preparo oculto">
   <div class="cartao-preparo">
-    <div class="logo grande">✓</div>
+    <div class="logo grande" data-ic="check" data-tam="30"></div>
     <h1>Preparando o GoldenTest</h1>
     <p id="preparo-texto">Baixando os modelos de detecção e leitura de texto (só na primeira vez).</p>
     <div class="barra"><div id="preparo-barra"></div></div>
@@ -30,29 +30,22 @@
   </div>
 </div>
 
-<!-- ============ COMPARAR ============ -->
-<main id="aba-comparar" class="aba-conteudo">
-  <section class="entradas">
-    <label class="slot" id="slot-figma" data-lado="figma">
-      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <div class="slot-miniatura"></div>
-      <div class="slot-texto"><b>Tela do Figma</b><span>Arraste o PNG ou clique para escolher</span></div>
-    </label>
-    <div class="versus">×</div>
-    <label class="slot" id="slot-app" data-lado="app">
-      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <div class="slot-miniatura"></div>
-      <div class="slot-texto"><b>Print do app</b><span>Arraste o print ou clique para escolher</span></div>
-    </label>
-    <button id="btn-comparar" class="btn primario" disabled>Comparar</button>
-    <button id="btn-exemplo" class="btn fantasma" title="Compara um par de exemplo que já vem com o programa">Ver exemplo</button>
+<!-- ============ VISUALIZAR ============ -->
+<main id="aba-visualizar" class="aba-conteudo">
+  <section class="entradas seletor">
+    <span class="seletor-rotulo">Tela analisada</span>
+    <button class="btn icone" id="sel-ant" title="Tela anterior" data-ic="esq" disabled></button>
+    <div class="faixa" id="faixa"><span class="faixa-vazia">Nenhuma tela analisada ainda</span></div>
+    <button class="btn icone" id="sel-prox" title="Próxima tela" data-ic="dir" disabled></button>
+    <button id="btn-exemplo" class="btn fantasma" data-ic="exemplo" title="Compara um par de exemplo que já vem com o programa">Ver exemplo</button>
+    <button id="btn-ir-importar" class="btn primario" data-ic="importar">Importar telas</button>
   </section>
 
   <div id="aviso-exemplo" class="aviso-exemplo oculto">
     <b>Exemplo:</b> a Home do app rodando com uma conta real. O nome, o titular e o número do cartão e os itens da lista
     são outros (dados do cenário, não reprovam), mas há 3 erros de verdade: o link “Sell All” mudou de cor, o botão “Receive”
-    sumiu e o botão de busca ficou maior. Para testar as suas telas, escolha os dois arquivos acima.
-    <button class="fechar" onclick="this.parentElement.classList.add('oculto')">×</button>
+    sumiu e o botão de busca ficou maior. Para testar as suas telas, use <b>Importar telas</b>.
+    <button class="fechar" title="Fechar" data-ic="fechar" onclick="this.parentElement.classList.add('oculto')"></button>
   </div>
 
   <section class="area">
@@ -63,20 +56,21 @@
         <div class="tela-fake"><i></i><i></i><i class="b mov"></i></div>
       </div>
       <h2>Compare o design com o app rodando</h2>
-      <p>Escolha a tela exportada do Figma e o print da mesma tela no app.<br>O GoldenTest aponta o que mudou e diz se a tela está <b>aprovada</b> ou <b>reprovada</b>.</p>
+      <p>Importe a tela exportada do Figma e o print da mesma tela no app, um par ou várias telas em lote.<br>O GoldenTest aponta o que mudou e diz se a tela está <b>aprovada</b> ou <b>reprovada</b>.</p>
+      <div class="linha-botoes centro"><button class="btn primario" id="btn-vazio-importar" data-ic="importar">Importar telas</button></div>
     </div>
 
     <div class="visores oculto" id="visores">
       <div class="ferramentas">
         <div class="grupo">
-          <button class="btn icone" id="zoom-menos" title="Diminuir (Ctrl + roda do mouse)">−</button>
+          <button class="btn icone" id="zoom-menos" title="Diminuir (Ctrl + roda do mouse)" data-ic="menos"></button>
           <span id="zoom-valor">100%</span>
-          <button class="btn icone" id="zoom-mais" title="Aumentar (Ctrl + roda do mouse)">+</button>
-          <button class="btn fantasma" id="zoom-ajustar">Ajustar</button>
+          <button class="btn icone" id="zoom-mais" title="Aumentar (Ctrl + roda do mouse)" data-ic="mais"></button>
+          <button class="btn fantasma" id="zoom-ajustar" data-ic="ajustar">Ajustar</button>
         </div>
         <div class="grupo">
-          <button class="btn fantasma" id="btn-regiao" title="Desenhe na tela do Figma uma área a ignorar por completo (anúncio, animação…)">▭ Ignorar região</button>
-          <button class="btn fantasma" id="btn-dinamica" title="Desenhe na tela do Figma uma área com dados do cenário (nome, saldo, lista…): o conteúdo pode mudar, mas a cor e a posição continuam sendo conferidas">◆ Marcar conteúdo dinâmico</button>
+          <button class="btn fantasma" id="btn-regiao" data-ic="regiao" title="Desenhe na tela do Figma uma área a ignorar por completo (anúncio, animação…)">Ignorar região</button>
+          <button class="btn fantasma" id="btn-dinamica" title="Desenhe na tela do Figma uma área com dados do cenário (nome, saldo, lista…): o conteúdo pode mudar, mas a cor e a posição continuam sendo conferidas" data-ic="dinamica">Marcar conteúdo dinâmico</button>
         </div>
       </div>
       <div class="paineis">
@@ -101,10 +95,11 @@
         </div>
       </div>
       <div class="exportar">
-        <span>Exportar relatório</span>
-        <a class="btn fantasma pequeno" id="exp-html" download>HTML</a>
-        <a class="btn fantasma pequeno" id="exp-json" download>JSON</a>
-        <a class="btn fantasma pequeno" id="exp-zip" download>ZIP</a>
+        <div class="exp-titulo" data-ic="baixar" data-tam="16">Exportar relatório de tela</div>
+        <div class="exp-botoes">
+          <button class="btn fantasma" id="exp-atual" data-ic="doc">Atual</button>
+          <button class="btn fantasma" id="exp-todas" data-ic="pasta">Todas</button>
+        </div>
       </div>
     </aside>
 
@@ -116,28 +111,51 @@
   </section>
 </main>
 
-<!-- ============ LOTE ============ -->
-<main id="aba-lote" class="aba-conteudo oculto">
+<!-- ============ IMPORTAR ============ -->
+<main id="aba-importar" class="aba-conteudo oculto">
   <section class="cartao">
-    <h2>Comparar várias telas de uma vez</h2>
-    <p class="fraco">Os arquivos são pareados pelo nome: <code>Login_figma.png</code> com <code>Login_app.png</code>, <code>Home_figma.png</code> com <code>Home_app.png</code>, e assim por diante.</p>
+    <h2>Uma tela</h2>
+    <p class="fraco">Escolha a tela exportada do Figma e o print da mesma tela no app.</p>
+    <div class="par-unico">
+      <label class="slot" id="slot-figma" data-lado="figma">
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="slot-miniatura"></div>
+        <div class="slot-texto"><b>Tela do Figma</b><span>Arraste o PNG ou clique para escolher</span></div>
+      </label>
+      <div class="versus" data-ic="comparar" data-tam="22"></div>
+      <label class="slot" id="slot-app" data-lado="app">
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="slot-miniatura"></div>
+        <div class="slot-texto"><b>Print do app</b><span>Arraste o print ou clique para escolher</span></div>
+      </label>
+      <button id="btn-comparar" class="btn primario" disabled>Comparar</button>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Várias telas (lote)</h2>
+    <p class="fraco">Os arquivos são pareados pelo nome: <code>Login_figma.png</code> com <code>Login_app.png</code>, <code>Home_figma.png</code> com <code>Home_app.png</code>, e assim por diante. Confira os pares abaixo antes de rodar.</p>
     <div class="soltar" id="lote-soltar">
       <p><b>Arraste os arquivos ou uma pasta aqui</b></p>
       <div class="linha-botoes centro">
         <label class="btn fantasma">Escolher arquivos<input type="file" id="lote-arquivos" multiple accept="image/*" hidden></label>
         <label class="btn fantasma">Escolher pasta<input type="file" id="lote-pasta" webkitdirectory hidden></label>
       </div>
-      <p class="fraco" id="lote-resumo"></p>
     </div>
-    <div class="linha-botoes"><button class="btn primario" id="btn-lote" disabled>Rodar lote</button></div>
-  </section>
-  <section class="cartao oculto" id="lote-resultado">
-    <div class="lote-cabecalho"><h2>Resultado</h2><span id="lote-placar"></span></div>
-    <div class="barra"><div id="lote-barra"></div></div>
-    <table class="tabela">
-      <thead><tr><th>Tela</th><th>Veredito</th><th>Erros</th><th>Avisos</th><th>Dados</th><th></th></tr></thead>
-      <tbody id="lote-linhas"></tbody>
-    </table>
+    <div id="lote-pares" class="oculto">
+      <div class="contadores" id="lote-contadores"></div>
+      <div class="barra oculto" id="lote-barra-caixa"><div id="lote-barra"></div></div>
+      <table class="tabela">
+        <thead><tr><th>Tela</th><th>Tela do Figma</th><th>Print do app</th><th>Situação</th><th>Erros</th><th>Avisos</th><th>Dados</th><th></th></tr></thead>
+        <tbody id="lote-linhas"></tbody>
+      </table>
+      <div id="lote-soltos"></div>
+    </div>
+    <div class="linha-botoes">
+      <button class="btn primario" id="btn-lote" disabled>Rodar lote</button>
+      <button class="btn fantasma oculto" id="btn-lote-limpar">Limpar</button>
+      <span id="lote-placar"></span>
+    </div>
   </section>
 </main>
 
@@ -158,6 +176,17 @@
     <p class="fraco" id="sobre"></p>
   </section>
 </main>
+
+<!-- escolha do formato do relatório -->
+<div id="modal-exp" class="modal oculto">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-cab">
+      <div><h3 id="modal-titulo">Exportar relatório</h3><small id="modal-sub"></small></div>
+      <button class="item-btn" id="modal-fechar" title="Fechar" aria-label="Fechar" data-ic="fechar"></button>
+    </div>
+    <div class="modal-opcoes" id="modal-opcoes"></div>
+  </div>
+</div>
 
 <div id="toast" class="toast oculto"></div>
 <script src="app.js"></script>

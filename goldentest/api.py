@@ -3,10 +3,12 @@
   GET  /api/status                      versão, modelos (download), se está pronto
   GET  /api/config | PUT | DELETE       configuração (ajustes do usuário por cima do padrão)
   POST /api/comparar                    multipart: figma, app, [ignorar | dinamicas = JSON [[x,y,w,h], ...]]
+  GET  /api/resultados                  comparações guardadas (as mais novas primeiro), para escolher qual ver
   POST /api/comparar/{id}/refazer       JSON {"ignorar": [...], "dinamicas": [...]}: recompara com novas regiões
   GET  /api/exemplo                     compara o par de exemplo (para mostrar o software funcionando)
-  GET  /api/imagem/{id}/{figma|app}     imagem original
-  GET  /api/relatorio/{id}.html|.json   relatório para baixar
+  GET  /api/imagem/{id}/{figma|app}     imagem original ([?altura=N]: miniatura)
+  GET  /api/relatorio/{id}.html|.json|.zip   relatório de uma tela para baixar
+  GET  /api/relatorio/geral.html|.zip   relatório de todas as telas guardadas (resumo + uma seção por tela)
   POST /api/lote                        multipart: arquivos NOME_figma.* + NOME_app.* → id da tarefa
   GET  /api/lote/{id}                   progresso e resultado do lote
 """
@@ -24,7 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__, config, modelos
 from .nucleo import comparar_telas
 from .preparar import decodificar, ler_imagem
-from .relatorio import salvar
+from .relatorio import detalhar, item_geral, pagina_geral, salvar
 
 WEB = modelos.RAIZ / "goldentest" / "web"
 TOKEN = secrets.token_urlsafe(24)
@@ -94,7 +96,7 @@ def _resumo(id_):
         "figma": {"nome": r["nome_figma"], "largura": r["figma"].shape[1], "altura": r["figma"].shape[0]},
         "app": {"nome": r["nome_app"], "largura": r["app"].shape[1], "altura": r["app"].shape[0]},
         "ignorar": r["ignorar"], "dinamicas": r["dinamicas"],
-        "divergencias": [asdict(d) for d in res.divergencias],
+        "divergencias": [{**asdict(d), **dict(zip(("titulo", "linhas"), detalhar(d.descricao)))} for d in res.divergencias],
         "info": {k: v for k, v in res.info.items() if not isinstance(v, (list, dict)) or k == "desloc"},
     })
 
@@ -162,6 +164,17 @@ async def comparar(figma: UploadFile = File(...), app_: UploadFile = File(..., a
     return resumo
 
 
+@app.get("/api/resultados")
+def resultados():
+    saida = []
+    for id_, r in reversed(list(_resultados.items())):     # cópia: o lote grava em paralelo
+        res = r["res"]
+        saida.append({"id": id_, "nome_figma": r["nome_figma"], "nome_app": r["nome_app"], "aprovado": res.aprovado,
+                      "erros": sum(d.severidade == "erro" for d in res.divergencias),
+                      "avisos": sum(d.severidade == "aviso" for d in res.divergencias)})
+    return saida
+
+
 @app.get("/api/comparar/{id_}")
 def ver(id_: str):
     _pegar(id_)
@@ -188,12 +201,42 @@ async def exemplo():
 
 
 @app.get("/api/imagem/{id_}/{lado}")
-def imagem(id_: str, lado: str):
+def imagem(id_: str, lado: str, altura: int = 0):
+    """altura > 0: miniatura com essa altura em px (para a faixa de telas da interface)."""
     r = _pegar(id_)
     if lado not in ("figma", "app"):
         raise HTTPException(404)
-    ok, png = cv2.imencode(".png", r[lado])
+    img = r[lado]
+    if 0 < altura < img.shape[0]:
+        img = cv2.resize(img, (max(1, round(img.shape[1] * altura / img.shape[0])), altura), interpolation=cv2.INTER_AREA)
+    ok, png = cv2.imencode(".png", img)
     return Response(png.tobytes(), media_type="image/png", headers={"Cache-Control": "max-age=3600"})
+
+
+@app.get("/api/relatorio/geral.{fmt}")          # antes da rota {id_}, senão "geral" vira um id
+def relatorio_geral(fmt: str):
+    if fmt not in ("html", "zip"):
+        raise HTTPException(404)
+    guardados = sorted(list(_resultados.items()), key=lambda kv: kv[1]["nome_figma"].lower())
+    if not guardados:
+        raise HTTPException(404, "Nenhuma tela analisada ainda.")
+    itens = [item_geral(r["res"], r["telas"], r["nome_figma"], r["nome_app"], f"tela-{n + 1}")
+             for n, (_, r) in enumerate(guardados)]
+    pagina = pagina_geral(itens)
+    if fmt == "html":
+        return Response(pagina, media_type="text/html",
+                        headers={"Content-Disposition": 'attachment; filename="relatorio_geral.html"'})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("relatorio_geral.html", pagina)
+        for n, (_, r) in enumerate(guardados):
+            pasta = Path(tempfile.mkdtemp(prefix="goldentest_"))
+            salvar(r["res"], r["telas"], pasta, r["nome_figma"], r["nome_app"])
+            sub = f"{n + 1:02d}_{Path(r['nome_figma']).stem.replace(' ', '_')}"
+            for arq in pasta.iterdir():
+                z.write(arq, f"{sub}/{arq.name}")
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": 'attachment; filename="relatorio_geral.zip"'})
 
 
 @app.get("/api/relatorio/{id_}.{fmt}")
