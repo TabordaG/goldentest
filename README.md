@@ -34,7 +34,18 @@ python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 $env:GOLDENTEST_PYTHON = "$PWD\.venv\Scripts\python.exe"
 ```
-Os modelos já vêm em `modelos/`: o YOLO (`v5_etapa2.pt`) e o OCR (`ocr/latin_g2.pth`). GPU NVIDIA é opcional; na CPU fica mais lento.
+Os modelos já vêm em `modelos/`, em **ONNX**: o YOLO (`v5_etapa2.onnx`) e o OCR (`ocr/latin_g2.onnx` + `latin_g2.json`).
+Eles rodam com o `onnxruntime`, na CPU, **sem PyTorch**. A instalação fica leve: cerca de 400 MB em vez de vários GB.
+Uma comparação leva de 1,5 a 2,5 s.
+
+### Por que ONNX
+ONNX é um formato aberto de rede neural. O treino foi feito em PyTorch (`v5_etapa2.pt`, EasyOCR `latin_g2.pth`), e
+`ferramentas/exportar_onnx.py` converte os dois modelos. O pré e o pós-processamento foram reescritos em NumPy
+(`goldentest/onnx_yolo.py`, `goldentest/onnx_ocr.py`) para dar **o mesmo resultado** do original. Em 47 telas, as caixas
+do YOLO saíram idênticas (diferença 0,00 px) e o OCR leu os mesmos 550 de 550 textos, com a mesma confiança.
+A avaliação completa dá os mesmos números.
+Para converter de novo (por exemplo, depois de treinar outro modelo): `pip install -r requirements-dev.txt` e
+`python ferramentas/exportar_onnx.py`. Um `.pt` ainda funciona em `modelo:` (config), se o ultralytics estiver instalado.
 
 ## Interface gráfica
 ```powershell
@@ -109,7 +120,7 @@ resultado.aprovado, [d.descricao for d in resultado.divergencias]
 - cor: ΔE até 6;
 - seção deslocada até 8 px: só aviso;
 - texto: `ignorar_maiusculas` (padrão não) e `confianca_min` 0,3 para a leitura valer.
-  O OCR precisa de `modelos/ocr/latin_g2.pth`; sem esse arquivo a etapa é pulada.
+  O OCR precisa de `modelos/ocr/latin_g2.onnx` e `latin_g2.json`; sem eles a etapa é pulada.
 
 ## Avaliação (pares sintéticos com gabarito)
 ```powershell
@@ -153,11 +164,13 @@ Sem OCR o software também reprovava os 20, mas descrevia todos como cor, removi
 
 ## Estrutura
 ```
-goldentest/   preparar · detectar · casar · comparar · residual · ocr · veredito · relatorio · nucleo · __main__
+goldentest/   preparar · detectar (+ onnx_yolo) · casar · comparar · residual · ocr (+ onnx_ocr) · veredito · relatorio · nucleo · __main__
               dinamico (erro × dado do cenário) · api (API local) · app (abre a janela) · modelos · web/ (a interface)
 config/       tolerancias.yaml
 modelos.json  versão, endereço e SHA-256 dos modelos da Release
-modelos/      v5_etapa2.pt (YOLO11s treinado na V5) · ocr/latin_g2.pth (EasyOCR)
+modelos/      v5_etapa2.onnx (YOLO11s treinado na V5) · ocr/latin_g2.onnx + .json (EasyOCR) — usados pelo programa
+              v5_etapa2.pt · ocr/latin_g2.pth — originais em PyTorch, só para converter de novo
+ferramentas/  exportar_onnx.py (PyTorch → ONNX)
 avaliacao/    gerar_pares.py · gerar_exemplo_real.py · gerar_dinamico.py · rodar_avaliacao.py · pares*/ gt*/ (gabarito)
 exemplos/     home_real_* (exemplo inicial: dados reais + 3 erros) · signin_* (outra proporção, fiel e com bug) · home_*
 tests/        teste_basico.py · teste_api.py

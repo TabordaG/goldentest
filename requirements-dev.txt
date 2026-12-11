@@ -1,0 +1,7 @@
+# Só para treinar/converter os modelos (ferramentas/exportar_onnx.py). Traz o PyTorch (vários GB).
+-r requirements.txt
+httpx            # testes da API (tests/teste_api.py)
+ultralytics>=8.4
+easyocr>=1.7
+onnx
+onnxslim

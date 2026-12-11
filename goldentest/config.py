@@ -39,7 +39,7 @@ def carregar(caminho=None, usuario=True, **sobrepor):
     if caminho:
         _mesclar(cfg, yaml.safe_load(Path(caminho).read_text(encoding="utf-8")))
     _mesclar(cfg, sobrepor)
-    if cfg.get("modelo") in (None, "", "modelos/v5_etapa2.pt"):    # padrão: o modelo gerenciado
+    if cfg.get("modelo") in (None, "", "modelos/v5_etapa2.onnx", "modelos/v5_etapa2.pt"):    # padrão: o modelo gerenciado
         cfg["modelo"] = str(modelos.caminho("yolo"))
     elif not Path(cfg["modelo"]).is_absolute():
         cfg["modelo"] = str(RAIZ / cfg["modelo"])

@@ -1,11 +1,14 @@
 {
-  "versao": "modelos-v1",
+  "versao": "modelos-v2",
   "arquivos": [
-    {"nome": "yolo", "caminho": "v5_etapa2.pt", "tamanho": 19165018,
-     "sha256": "7e3303b882965376a16fe0bcf5053b79c345ab4af2e5c207aad16ca2cde27d53",
-     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v1/v5_etapa2.pt"},
-    {"nome": "ocr", "caminho": "ocr/latin_g2.pth", "tamanho": 15406141,
-     "sha256": "aaa95be1c4a9cb3496879bed7c520886ce1164f89e026f0c54488394e74e8c55",
-     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v1/latin_g2.pth"}
+    {"nome": "yolo", "caminho": "v5_etapa2.onnx", "tamanho": 38279693,
+     "sha256": "c738c6780121bee5a338178cdd75f85485c45b70ebe24830318ab79109301b8c",
+     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v2/v5_etapa2.onnx"},
+    {"nome": "ocr", "caminho": "ocr/latin_g2.onnx", "tamanho": 15398731,
+     "sha256": "3fb1de3db0fa3893d4908f1ac4661ed51c5def3081a5e9056e05e5e7d230b1a5",
+     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v2/latin_g2.onnx"},
+    {"nome": "ocr_caracteres", "caminho": "ocr/latin_g2.json", "tamanho": 1899,
+     "sha256": "891e6fa9ab53d66cff3144fcae015ba976db7fc27be42b2d67bc0e5d3bb8409c",
+     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v2/latin_g2.json"}
   ]
 }

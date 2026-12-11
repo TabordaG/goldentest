@@ -1,10 +1,11 @@
-ultralytics>=8.4
+# Para rodar (os modelos são ONNX: não precisa de PyTorch)
+onnxruntime>=1.18
 opencv-python
 numpy
 scipy
 scikit-image
 pyyaml
-easyocr>=1.7
+pillow
 # interface
 fastapi
 uvicorn[standard]

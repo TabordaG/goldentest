@@ -1,6 +1,6 @@
 # Configuração do GoldenTest. Medidas em pixels da tela do Figma (como foi exportada).
 
-modelo: modelos/v5_etapa2.pt
+modelo: modelos/v5_etapa2.onnx   # .onnx (padrão); um .pt do ultralytics também funciona, se o PyTorch estiver instalado
 imgsz: 800              # tamanho de entrada do YOLO
 conf_minima: 0.25       # confiança mínima para um componente contar
 
@@ -37,7 +37,7 @@ reprova_se: [removido, novo, deslocado, tamanho, cor, conteudo, texto, estilo, e
 # Regiões a ignorar, [x, y, largura, altura] em pixels do PNG do Figma (ex.: um relógio, dados dinâmicos)
 ignorar_regioes: []
 
-# Comparação de texto (OCR). Precisa do modelo em modelos/ocr/latin_g2.pth; sem ele, esta etapa é pulada.
+# Comparação de texto (OCR). Precisa do modelo em modelos/ocr/latin_g2.onnx; sem ele, esta etapa é pulada.
 texto:
   comparar: true
   ignorar_maiusculas: false   # true: "Entrar" e "ENTRAR" contam como iguais

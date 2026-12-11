@@ -1,7 +1,8 @@
 """OCR: lê o texto de um componente e compara Figma × app.
 
 Usa só o *reconhecedor* do EasyOCR (o YOLO já diz onde está cada texto), com o modelo latino
-(português + inglês) guardado em modelos/ocr. Textos de várias linhas são separados por projeção horizontal.
+(português + inglês) convertido para ONNX em modelos/ocr (ver onnx_ocr.py; não precisa de PyTorch).
+Textos de várias linhas são separados por projeção horizontal.
 """
 import difflib, re, unicodedata
 from functools import lru_cache
@@ -14,14 +15,13 @@ TEXTUAIS = {"Texto", "Botao", "Campo", "Selecao", "Barra"}
 
 
 def disponivel():
-    return modelos.caminho("ocr").exists()
+    return modelos.caminho("ocr").exists() and modelos.caminho("ocr_caracteres").exists()
 
 
 @lru_cache(maxsize=1)
-def _leitor(gpu=True):
-    import easyocr
-    return easyocr.Reader(["pt", "en"], gpu=gpu, detector=False, verbose=False,
-                          model_storage_directory=str(modelos.caminho("ocr").parent), download_enabled=False)
+def _leitor():
+    from .onnx_ocr import Leitor
+    return Leitor(modelos.caminho("ocr"))
 
 
 def _linhas(cinza, min_altura=6):
