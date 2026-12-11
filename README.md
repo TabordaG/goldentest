@@ -15,9 +15,13 @@ Os modelos já vêm em `modelos/`: o YOLO (`v5_etapa2.pt`) e o OCR (`ocr/latin_g
 
 ## Interface gráfica
 ```powershell
-.\goldentest.ps1
+.\goldentest.bat
 ```
-(ou `python -m goldentest`). Abre uma janela com:
+(ou dois cliques em `goldentest.bat`, ou `python -m goldentest`). Abre uma janela com:
+
+> Existe também `goldentest.ps1`, mas o Windows bloqueia scripts `.ps1` por padrão ("a execução de scripts foi desabilitada").
+> O `.bat` faz o mesmo e não depende dessa configuração.
+
 - **Comparar:** arraste a tela do Figma e o print do app e clique em Comparar. As duas telas aparecem lado a lado com as divergências numeradas; clique numa divergência para dar zoom nela. Dá para desenhar com o mouse **regiões a ignorar** (hora, foto, nome) e recomparar. Exporta o relatório em HTML, JSON ou ZIP.
 - **Lote:** arraste vários arquivos ou uma pasta (`TELA_figma.png` + `TELA_app.png`) e veja aprovado/reprovado por tela.
 - **Configurações:** tolerâncias de posição, tamanho, cor e texto, salvas no seu computador.
@@ -33,7 +37,7 @@ Opções: `python -m goldentest interface --navegador` ou `--sem-janela` (só a 
 No PowerShell, dentro da pasta do projeto:
 
 ```powershell
-.\goldentest.ps1 comparar exemplos\signin_figma.png exemplos\signin_app_bug.png --abrir
+.\goldentest.bat comparar exemplos\signin_figma.png exemplos\signin_app_bug.png --abrir
 ```
 
 - Saída no terminal: veredito e lista de divergências.
@@ -46,7 +50,7 @@ No PowerShell, dentro da pasta do projeto:
 Vários pares de uma vez (arquivos `NOME_figma.png` + `NOME_app.png` na mesma pasta):
 
 ```powershell
-.\goldentest.ps1 lote avaliacao\pares --saida relatorios\lote
+.\goldentest.bat lote avaliacao\pares --saida relatorios\lote
 ```
 
 Outra configuração (tolerâncias, regiões a ignorar): copie `config\tolerancias.yaml`, edite e passe
