@@ -10,7 +10,7 @@ import argparse, sys, webbrowser
 from pathlib import Path
 from . import config
 from .nucleo import comparar_telas
-from .relatorio import salvar
+from .relatorio import item_geral, pagina_geral, salvar
 
 
 def _imprimir(res, destino):
@@ -53,18 +53,23 @@ def main(argv=None):
             if a.abrir:
                 webbrowser.open(Path(pagina).resolve().as_uri())
             return 0 if res.aprovado else 1
-        reprovados = 0
+        reprovados, itens, sem_par = 0, [], []
         figs = sorted(p for p in Path(a.pasta).iterdir() if p.stem.endswith("_figma"))
         for f in figs:
             base = f.stem[: -len("_figma")]
             apps = [p for p in Path(a.pasta).glob(base + "_app.*")]
             if not apps:
-                print(f"(sem app para {f.name})"); continue
+                print(f"(sem app para {f.name})"); sem_par.append(base); continue
             res, telas = comparar_telas(f, apps[0], cfg)
             salvar(res, telas, Path(a.saida) / base, f.name, apps[0].name)
+            itens.append(item_geral(res, telas, f.name, apps[0].name, f"tela-{len(itens) + 1}"))
             reprovados += not res.aprovado
             print(f"{base:30s} {'APROVADO ' if res.aprovado else 'REPROVADO'}  {len(res.divergencias)} divergência(s)")
-        print(f"\n{len(figs) - reprovados} aprovado(s), {reprovados} reprovado(s). Relatórios em {a.saida}")
+        if itens:
+            Path(a.saida).mkdir(parents=True, exist_ok=True)
+            (Path(a.saida) / "relatorio_geral.html").write_text(pagina_geral(itens, sem_par), encoding="utf-8")
+        print(f"\n{len(itens) - reprovados} aprovado(s), {reprovados} reprovado(s). "
+              f"Relatórios em {a.saida} (resumo: relatorio_geral.html)")
         return 0 if reprovados == 0 else 1
     except Exception as e:                       # erro de uso/arquivo: código 2
         print(f"Erro: {e}", file=sys.stderr)

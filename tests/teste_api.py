@@ -33,8 +33,21 @@ checar("par com bug é REPROVADO", r["aprovado"] is False and r["divergencias"][
 caixa = r["divergencias"][0]["caixa_figma"]
 r2 = c.post(f"/api/comparar/{r['id']}/refazer", headers=H, json={"ignorar": [[caixa[0] - 5, caixa[1] - 5, caixa[2] + 10, caixa[3] + 10]]}).json()
 checar("ignorando a região do botão vira APROVADO", r2["aprovado"] is True)
+lst = c.get("/api/resultados", headers=H).json()
+checar("lista de resultados traz a comparação (uma vez, já recomparada)",
+       [x["id"] for x in lst].count(r["id"]) == 1 and next(x for x in lst if x["id"] == r["id"])["aprovado"] is True)
 checar("imagem original é servida", c.get(f"/api/imagem/{r['id']}/app", headers=H).headers["content-type"] == "image/png")
+import cv2, numpy as np
+mini = cv2.imdecode(np.frombuffer(c.get(f"/api/imagem/{r['id']}/app?altura=80", headers=H).content, np.uint8), cv2.IMREAD_COLOR)
+checar("miniatura com a altura pedida", mini is not None and mini.shape[0] == 80)
 checar("relatório HTML para baixar", "APROVADO" in c.get(f"/api/relatorio/{r['id']}.html", headers=H).text)
+checar("divergência traz título e linhas para a interface", "titulo" in r["divergencias"][0] and "linhas" in r["divergencias"][0])
+geral = c.get("/api/relatorio/geral.html", headers=H)
+checar("relatório geral em HTML", geral.status_code == 200 and "Relatório geral" in geral.text and 'id="tela-1"' in geral.text)
+import io, zipfile
+zg = zipfile.ZipFile(io.BytesIO(c.get("/api/relatorio/geral.zip", headers=H).content))
+checar("relatório geral em ZIP (resumo + pasta por tela)", "relatorio_geral.html" in zg.namelist()
+       and any(n.endswith("/relatorio.html") for n in zg.namelist()))
 with open(ex / "home_figma.png", "rb") as f:
     ruim = c.post("/api/comparar", headers=H, files={"figma": ("f.png", f, "image/png"), "app": ("a.png", b"xx", "image/png")})
 checar("arquivo que não é imagem → erro 400", ruim.status_code == 400)

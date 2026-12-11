@@ -77,5 +77,20 @@ checar("texto cortado NÃO é dado", tipo_de_dado("Transaction History", "Transa
 checar("trocar por outro rótulo da tela NÃO é dado",
        tipo_de_dado("Tanya Myroniuk", "Edit Profile", {"editprofile"}) is None)
 
+print("Relatório: descrição em título + linhas")
+from goldentest.relatorio import detalhar
+t, l = detalhar("Data (dado do cenário) com estilo diferente do Figma: linha de base 823 px acima; cor do texto diferente (ΔE 46)"
+                " — Figma “15.4 By using this Application; y…”, app “15.4 By using; y…”")
+checar("estilo do dado: título e 4 linhas, ';' dentro das aspas não quebra",
+       t == "Data (dado do cenário) com estilo diferente do Figma" and len(l) == 4
+       and l[2] == {"k": "Figma", "v": "“15.4 By using this Application; y…”"} and l[3]["k"] == "App")
+checar("texto trocado: Figma e App em linhas próprias",
+       detalhar("Texto: texto diferente: Figma “Settings”, app “Configurações”")
+       == ("Texto", [{"v": "Texto diferente"}, {"k": "Figma", "v": "“Settings”"}, {"k": "App", "v": "“Configurações”"}]))
+checar("lista: corta no travessão antes do 'Figma:'",
+       detalhar("Lista com dados do cenário (ícones) — Figma: “A”, “B”; app: “C” — estrutura confere em 3 de 3 linha(s)")[0]
+       == "Lista com dados do cenário (ícones)")
+checar("sem separador: só o título", detalhar("Seção com 4 componentes deslocada 3 px para baixo")[1] == [])
+
 print(f"\n{'TUDO OK' if not falhas else f'{falhas} FALHA(S)'}")
 sys.exit(1 if falhas else 0)
