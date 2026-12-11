@@ -1,0 +1,53 @@
+{
+ "tela": "Statistics",
+ "defeitos": [
+  {
+   "tipo": "tamanho",
+   "sutil": true,
+   "caixa_original": [
+    263,
+    881,
+    69,
+    29
+   ],
+   "regiao": [
+    260,
+    880,
+    75,
+    31
+   ]
+  },
+  {
+   "tipo": "removido",
+   "sutil": true,
+   "caixa_original": [
+    612,
+    985,
+    102,
+    30
+   ],
+   "regiao": [
+    612,
+    985,
+    102,
+    30
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "sutil": false,
+   "caixa_original": [
+    57,
+    1544,
+    74,
+    25
+   ],
+   "regiao": [
+    37,
+    1544,
+    94,
+    31
+   ]
+  }
+ ]
+}

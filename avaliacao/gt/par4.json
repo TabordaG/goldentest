@@ -1,0 +1,50 @@
+{
+ "tela": "Send Money",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    340,
+    913,
+    71,
+    26
+   ],
+   "regiao": [
+    340,
+    913,
+    71,
+    26
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    189,
+    802,
+    110,
+    104
+   ],
+   "regiao": [
+    189,
+    802,
+    110,
+    104
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "caixa_original": [
+    83,
+    913,
+    57,
+    26
+   ],
+   "regiao": [
+    72,
+    913,
+    68,
+    35
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "tela": "Home",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    152,
+    1413,
+    140,
+    40
+   ],
+   "regiao": [
+    152,
+    1413,
+    140,
+    40
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    73,
+    762,
+    44,
+    44
+   ],
+   "regiao": [
+    73,
+    762,
+    44,
+    44
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    57,
+    1544,
+    74,
+    25
+   ],
+   "regiao": [
+    57,
+    1544,
+    74,
+    25
+   ]
+  }
+ ]
+}

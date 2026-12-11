@@ -1,0 +1,37 @@
+{
+ "tela": "Settings",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    34,
+    1004,
+    450,
+    32
+   ],
+   "regiao": [
+    34,
+    1004,
+    450,
+    32
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    35,
+    1094,
+    146,
+    31
+   ],
+   "regiao": [
+    35,
+    1094,
+    146,
+    31
+   ]
+  }
+ ]
+}

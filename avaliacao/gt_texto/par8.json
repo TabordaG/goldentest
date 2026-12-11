@@ -1,0 +1,37 @@
+{
+ "tela": "Transaction History-1",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    607,
+    1394,
+    107,
+    37
+   ],
+   "regiao": [
+    607,
+    1394,
+    107,
+    37
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    579,
+    1010,
+    136,
+    39
+   ],
+   "regiao": [
+    579,
+    1010,
+    136,
+    39
+   ]
+  }
+ ]
+}

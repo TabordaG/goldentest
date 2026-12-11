@@ -1,0 +1,37 @@
+{
+ "tela": "Sign-In",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    109,
+    508,
+    403,
+    38
+   ],
+   "regiao": [
+    109,
+    508,
+    403,
+    38
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    109,
+    684,
+    180,
+    20
+   ],
+   "regiao": [
+    109,
+    684,
+    180,
+    20
+   ]
+  }
+ ]
+}

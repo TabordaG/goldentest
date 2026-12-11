@@ -1,0 +1,53 @@
+{
+ "tela": "Request Money-1",
+ "defeitos": [
+  {
+   "tipo": "tamanho",
+   "sutil": true,
+   "caixa_original": [
+    37,
+    652,
+    50,
+    44
+   ],
+   "regiao": [
+    37,
+    652,
+    50,
+    44
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "sutil": false,
+   "caixa_original": [
+    109,
+    488,
+    410,
+    38
+   ],
+   "regiao": [
+    109,
+    488,
+    429,
+    51
+   ]
+  },
+  {
+   "tipo": "removido",
+   "sutil": true,
+   "caixa_original": [
+    67,
+    132,
+    30,
+    36
+   ],
+   "regiao": [
+    67,
+    132,
+    30,
+    36
+   ]
+  }
+ ]
+}

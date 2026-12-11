@@ -1,0 +1,50 @@
+{
+ "tela": "Profile",
+ "defeitos": [
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    41,
+    1018,
+    42,
+    44
+   ],
+   "regiao": [
+    41,
+    1018,
+    42,
+    44
+   ]
+  },
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    110,
+    1134,
+    125,
+    38
+   ],
+   "regiao": [
+    110,
+    1134,
+    125,
+    38
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    67,
+    132,
+    30,
+    36
+   ],
+   "regiao": [
+    67,
+    132,
+    30,
+    36
+   ]
+  }
+ ]
+}

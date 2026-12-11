@@ -1,0 +1,44 @@
+# Configuração do GoldenTest. Medidas em pixels da tela do Figma (como foi exportada).
+
+modelo: modelos/v5_etapa2.pt
+imgsz: 800              # tamanho de entrada do YOLO
+conf_minima: 0.25       # confiança mínima para um componente contar
+
+# Barra de status (hora, bateria) cortada do topo, em fração da altura de cada imagem.
+# Figma de iPhone ≈ 0.055; print Android ≈ 0.03–0.04; print iPhone ≈ 0.055. Use 0 para não cortar.
+barra_status:
+  figma: 0.055
+  app: 0.055
+
+alinhar: true           # corrige automaticamente um deslocamento global pequeno entre as telas
+
+# Quanto de diferença ainda é aceitável (acima disso vira divergência)
+tolerancias:
+  posicao_px: 3         # deslocamento do componente
+  tamanho_pct: 7        # largura/altura (%)
+  cor_deltaE: 6         # ΔE2000 (≈2 imperceptível, ≈5 perceptível de perto, >10 óbvio)
+  semelhanca_min: 0.55  # abaixo disso o conteúdo do componente mudou (texto, ícone trocado)
+
+# Busca de cada componente do Figma no print do app
+busca:
+  margem_px: 70         # até onde procurar em volta da posição esperada
+  escala_min: 0.80
+  escala_max: 1.25
+  achou_min: 0.70       # correlação mínima para considerar "é o mesmo componente"
+
+# Uma "seção deslocada": vários componentes que andaram igual viram 1 divergência
+secao:
+  min_componentes: 3
+  aviso_ate_px: 8       # seção deslocada até isso é só aviso (não reprova)
+
+# Tipos que reprovam a tela; os outros aparecem como aviso
+reprova_se: [removido, novo, deslocado, tamanho, cor, conteudo, texto, secao_deslocada]
+
+# Regiões a ignorar, [x, y, largura, altura] em pixels do PNG do Figma (ex.: um relógio, dados dinâmicos)
+ignorar_regioes: []
+
+# Comparação de texto (OCR). Precisa do modelo em modelos/ocr/latin_g2.pth; sem ele, esta etapa é pulada.
+texto:
+  comparar: true
+  ignorar_maiusculas: false   # true: "Entrar" e "ENTRAR" contam como iguais
+  confianca_min: 0.3          # leitura menos confiável que isso (dos dois lados) não reprova

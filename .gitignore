@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# relatórios gerados ao rodar (recriados por comparar/lote/rodar_avaliacao)
+relatorios/
+avaliacao/relatorios/

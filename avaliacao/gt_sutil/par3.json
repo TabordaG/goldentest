@@ -1,0 +1,50 @@
+{
+ "tela": "My-Cards",
+ "defeitos": [
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    255,
+    1490,
+    54,
+    46
+   ],
+   "regiao": [
+    255,
+    1490,
+    54,
+    46
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "caixa_original": [
+    82,
+    1233,
+    253,
+    33
+   ],
+   "regiao": [
+    82,
+    1228,
+    253,
+    38
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    151,
+    892,
+    80,
+    26
+   ],
+   "regiao": [
+    151,
+    892,
+    80,
+    26
+   ]
+  }
+ ]
+}

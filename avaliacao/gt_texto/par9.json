@@ -1,0 +1,37 @@
+{
+ "tela": "Add New Card",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    110,
+    778,
+    232,
+    38
+   ],
+   "regiao": [
+    110,
+    778,
+    232,
+    38
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    238,
+    129,
+    272,
+    36
+   ],
+   "regiao": [
+    238,
+    129,
+    272,
+    36
+   ]
+  }
+ ]
+}

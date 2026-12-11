@@ -1,0 +1,50 @@
+{
+ "tela": "Change Password",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    41,
+    652,
+    42,
+    44
+   ],
+   "regiao": [
+    41,
+    652,
+    42,
+    44
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    67,
+    132,
+    30,
+    36
+   ],
+   "regiao": [
+    66,
+    131,
+    33,
+    39
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    34,
+    253,
+    259,
+    30
+   ],
+   "regiao": [
+    34,
+    253,
+    259,
+    30
+   ]
+  }
+ ]
+}

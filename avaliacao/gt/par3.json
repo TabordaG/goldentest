@@ -1,0 +1,50 @@
+{
+ "tela": "Settings",
+ "defeitos": [
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    255,
+    1490,
+    54,
+    46
+   ],
+   "regiao": [
+    255,
+    1490,
+    54,
+    46
+   ]
+  },
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    443,
+    1488,
+    54,
+    48
+   ],
+   "regiao": [
+    443,
+    1488,
+    54,
+    48
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "caixa_original": [
+    671,
+    914,
+    30,
+    36
+   ],
+   "regiao": [
+    671,
+    914,
+    48,
+    52
+   ]
+  }
+ ]
+}

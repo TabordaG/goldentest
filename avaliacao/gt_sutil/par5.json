@@ -1,0 +1,50 @@
+{
+ "tela": "Language",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    278,
+    131,
+    193,
+    43
+   ],
+   "regiao": [
+    278,
+    131,
+    193,
+    43
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    33,
+    564,
+    62,
+    56
+   ],
+   "regiao": [
+    30,
+    562,
+    68,
+    61
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    162,
+    1077,
+    148,
+    34
+   ],
+   "regiao": [
+    162,
+    1077,
+    148,
+    34
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "tela": "All Cards",
+ "defeitos": [
+  {
+   "tipo": "cor",
+   "sutil": false,
+   "caixa_original": [
+    75,
+    1030,
+    117,
+    31
+   ],
+   "regiao": [
+    75,
+    1030,
+    117,
+    31
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "sutil": true,
+   "caixa_original": [
+    235,
+    281,
+    482,
+    334
+   ],
+   "regiao": [
+    235,
+    276,
+    482,
+    339
+   ]
+  },
+  {
+   "tipo": "removido",
+   "sutil": true,
+   "caixa_original": [
+    67,
+    132,
+    30,
+    36
+   ],
+   "regiao": [
+    67,
+    132,
+    30,
+    36
+   ]
+  }
+ ]
+}

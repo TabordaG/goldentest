@@ -1,0 +1,37 @@
+{
+ "tela": "Statistics",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    287,
+    128,
+    176,
+    37
+   ],
+   "regiao": [
+    287,
+    128,
+    176,
+    37
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    263,
+    881,
+    69,
+    29
+   ],
+   "regiao": [
+    263,
+    881,
+    69,
+    29
+   ]
+  }
+ ]
+}

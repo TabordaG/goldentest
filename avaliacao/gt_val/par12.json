@@ -1,0 +1,53 @@
+{
+ "tela": "Transaction History",
+ "defeitos": [
+  {
+   "tipo": "deslocado",
+   "sutil": true,
+   "caixa_original": [
+    579,
+    498,
+    136,
+    39
+   ],
+   "regiao": [
+    576,
+    498,
+    139,
+    39
+   ]
+  },
+  {
+   "tipo": "cor",
+   "sutil": true,
+   "caixa_original": [
+    150,
+    864,
+    198,
+    41
+   ],
+   "regiao": [
+    150,
+    864,
+    198,
+    41
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "sutil": false,
+   "caixa_original": [
+    57,
+    624,
+    50,
+    44
+   ],
+   "regiao": [
+    57,
+    624,
+    50,
+    44
+   ]
+  }
+ ]
+}

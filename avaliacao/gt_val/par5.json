@@ -1,0 +1,53 @@
+{
+ "tela": "Home-1",
+ "defeitos": [
+  {
+   "tipo": "deslocado",
+   "sutil": true,
+   "caixa_original": [
+    613,
+    941,
+    100,
+    29
+   ],
+   "regiao": [
+    613,
+    941,
+    100,
+    32
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "sutil": true,
+   "caixa_original": [
+    227,
+    1543,
+    111,
+    30
+   ],
+   "regiao": [
+    221,
+    1542,
+    122,
+    33
+   ]
+  },
+  {
+   "tipo": "removido",
+   "sutil": false,
+   "caixa_original": [
+    67,
+    1488,
+    54,
+    48
+   ],
+   "regiao": [
+    67,
+    1488,
+    54,
+    48
+   ]
+  }
+ ]
+}

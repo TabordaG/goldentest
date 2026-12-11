@@ -1,0 +1,37 @@
+{
+ "tela": "Profile",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    111,
+    691,
+    249,
+    30
+   ],
+   "regiao": [
+    111,
+    691,
+    249,
+    30
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "trocado",
+   "caixa_original": [
+    110,
+    1134,
+    125,
+    38
+   ],
+   "regiao": [
+    110,
+    1134,
+    125,
+    38
+   ]
+  }
+ ]
+}

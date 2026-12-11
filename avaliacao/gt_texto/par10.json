@@ -1,0 +1,37 @@
+{
+ "tela": "Request Money",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    197,
+    1050,
+    217,
+    45
+   ],
+   "regiao": [
+    197,
+    1050,
+    217,
+    45
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    110,
+    320,
+    232,
+    38
+   ],
+   "regiao": [
+    110,
+    320,
+    232,
+    38
+   ]
+  }
+ ]
+}

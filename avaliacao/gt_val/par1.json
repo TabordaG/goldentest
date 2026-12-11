@@ -1,0 +1,53 @@
+{
+ "tela": "Add New Card",
+ "defeitos": [
+  {
+   "tipo": "deslocado",
+   "sutil": true,
+   "caixa_original": [
+    102,
+    1099,
+    291,
+    30
+   ],
+   "regiao": [
+    98,
+    1099,
+    295,
+    30
+   ]
+  },
+  {
+   "tipo": "cor",
+   "sutil": false,
+   "caixa_original": [
+    35,
+    878,
+    165,
+    38
+   ],
+   "regiao": [
+    35,
+    878,
+    165,
+    38
+   ]
+  },
+  {
+   "tipo": "removido",
+   "sutil": false,
+   "caixa_original": [
+    110,
+    778,
+    232,
+    38
+   ],
+   "regiao": [
+    110,
+    778,
+    232,
+    38
+   ]
+  }
+ ]
+}

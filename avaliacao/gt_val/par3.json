@@ -1,0 +1,53 @@
+{
+ "tela": "Edit Profile-1",
+ "defeitos": [
+  {
+   "tipo": "deslocado",
+   "sutil": true,
+   "caixa_original": [
+    250,
+    1481,
+    249,
+    30
+   ],
+   "regiao": [
+    246,
+    1481,
+    253,
+    30
+   ]
+  },
+  {
+   "tipo": "cor",
+   "sutil": true,
+   "caixa_original": [
+    35,
+    623,
+    149,
+    29
+   ],
+   "regiao": [
+    35,
+    623,
+    149,
+    29
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "sutil": false,
+   "caixa_original": [
+    278,
+    128,
+    198,
+    37
+   ],
+   "regiao": [
+    254,
+    123,
+    247,
+    46
+   ]
+  }
+ ]
+}

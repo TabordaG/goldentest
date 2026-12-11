@@ -1,0 +1,50 @@
+{
+ "tela": "Sign-In",
+ "defeitos": [
+  {
+   "tipo": "deslocado",
+   "caixa_original": [
+    36,
+    298,
+    147,
+    76
+   ],
+   "regiao": [
+    23,
+    290,
+    160,
+    84
+   ]
+  },
+  {
+   "tipo": "cor",
+   "caixa_original": [
+    67,
+    132,
+    30,
+    36
+   ],
+   "regiao": [
+    67,
+    132,
+    30,
+    36
+   ]
+  },
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    35,
+    441,
+    208,
+    29
+   ],
+   "regiao": [
+    35,
+    441,
+    208,
+    29
+   ]
+  }
+ ]
+}

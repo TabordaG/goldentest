@@ -1,0 +1,53 @@
+{
+ "tela": "Search",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "sutil": false,
+   "caixa_original": [
+    150,
+    535,
+    124,
+    42
+   ],
+   "regiao": [
+    150,
+    535,
+    124,
+    42
+   ]
+  },
+  {
+   "tipo": "cor",
+   "sutil": true,
+   "caixa_original": [
+    151,
+    1047,
+    260,
+    42
+   ],
+   "regiao": [
+    151,
+    1047,
+    260,
+    42
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "sutil": true,
+   "caixa_original": [
+    150,
+    408,
+    198,
+    41
+   ],
+   "regiao": [
+    150,
+    408,
+    198,
+    41
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "tela": "Send Money",
+ "defeitos": [
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    592,
+    913,
+    93,
+    26
+   ],
+   "regiao": [
+    592,
+    913,
+    93,
+    26
+   ]
+  },
+  {
+   "tipo": "texto",
+   "modo": "cortado",
+   "caixa_original": [
+    340,
+    913,
+    71,
+    26
+   ],
+   "regiao": [
+    340,
+    913,
+    71,
+    26
+   ]
+  }
+ ]
+}

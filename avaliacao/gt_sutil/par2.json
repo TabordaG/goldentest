@@ -1,0 +1,50 @@
+{
+ "tela": "History",
+ "defeitos": [
+  {
+   "tipo": "removido",
+   "caixa_original": [
+    150,
+    1361,
+    124,
+    42
+   ],
+   "regiao": [
+    150,
+    1361,
+    124,
+    42
+   ]
+  },
+  {
+   "tipo": "deslocado",
+   "caixa_original": [
+    288,
+    691,
+    177,
+    30
+   ],
+   "regiao": [
+    288,
+    691,
+    177,
+    33
+   ]
+  },
+  {
+   "tipo": "tamanho",
+   "caixa_original": [
+    61,
+    1382,
+    44,
+    38
+   ],
+   "regiao": [
+    59,
+    1381,
+    48,
+    41
+   ]
+  }
+ ]
+}
