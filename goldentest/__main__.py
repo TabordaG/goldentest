@@ -1,5 +1,6 @@
 """Linha de comando do GoldenTest.
 
+  python -m goldentest                      abre a interface (o mesmo que "interface")
   python -m goldentest comparar FIGMA.png APP.png [--saida PASTA] [--config ARQ.yaml] [--abrir]
   python -m goldentest lote PASTA [--saida PASTA]       (pares NOME_figma.png + NOME_app.png)
 
@@ -20,8 +21,13 @@ def _imprimir(res, destino):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv or argv[0] == "interface":
+        from .app import main as interface
+        return interface(argv[1:])
     ap = argparse.ArgumentParser(prog="goldentest", description="Compara a tela do Figma com o print do app.")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("interface", help="abre a interface gráfica (padrão sem argumentos)")
     c = sub.add_parser("comparar", help="compara um par de telas")
     c.add_argument("figma"); c.add_argument("app")
     c.add_argument("--saida", default=None, help="pasta do relatório (padrão: relatorios/<nome>)")

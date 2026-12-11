@@ -1,0 +1,11 @@
+{
+  "versao": "modelos-v1",
+  "arquivos": [
+    {"nome": "yolo", "caminho": "v5_etapa2.pt", "tamanho": 19165018,
+     "sha256": "7e3303b882965376a16fe0bcf5053b79c345ab4af2e5c207aad16ca2cde27d53",
+     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v1/v5_etapa2.pt"},
+    {"nome": "ocr", "caminho": "ocr/latin_g2.pth", "tamanho": 15406141,
+     "sha256": "aaa95be1c4a9cb3496879bed7c520886ce1164f89e026f0c54488394e74e8c55",
+     "url": "https://github.com/TabordaG/goldentest/releases/download/modelos-v1/latin_g2.pth"}
+  ]
+}

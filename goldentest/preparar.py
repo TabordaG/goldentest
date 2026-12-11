@@ -7,10 +7,14 @@ import cv2
 
 def ler_imagem(caminho):
     """Lê PNG/JPG (aceita acentos no caminho) como BGR."""
-    dados = np.fromfile(str(caminho), np.uint8)
-    img = cv2.imdecode(dados, cv2.IMREAD_UNCHANGED)
+    return decodificar(np.fromfile(str(caminho), np.uint8), caminho)
+
+
+def decodificar(dados, nome="imagem"):
+    """Bytes de PNG/JPG/WebP → BGR (transparência vira fundo branco)."""
+    img = cv2.imdecode(np.frombuffer(dados, np.uint8), cv2.IMREAD_UNCHANGED)
     if img is None:
-        raise ValueError(f"Não consegui abrir a imagem: {caminho}")
+        raise ValueError(f"Não consegui abrir a imagem: {nome}")
     if img.ndim == 2:
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
     elif img.shape[2] == 4:                       # PNG com transparência: fundo branco

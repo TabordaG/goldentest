@@ -5,3 +5,8 @@ scipy
 scikit-image
 pyyaml
 easyocr>=1.7
+# interface
+fastapi
+uvicorn[standard]
+python-multipart
+pywebview

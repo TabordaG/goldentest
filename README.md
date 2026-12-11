@@ -1,7 +1,7 @@
 # GoldenTest: a tela do app segue o Figma?
 
 Recebe o **PNG da tela no Figma** e o **print do app rodando**, aponta o que está diferente e dá o veredito
-**APROVADO / REPROVADO**, como um golden test. Versão 0.2 (fases F1 e F2 da proposta: layout, cor e texto).
+**APROVADO / REPROVADO**, como um golden test. Versão 0.3: layout, cor e texto, com interface gráfica.
 
 ## Instalação
 ```powershell
@@ -13,7 +13,23 @@ $env:GOLDENTEST_PYTHON = "$PWD\.venv\Scripts\python.exe"
 ```
 Os modelos já vêm em `modelos/`: o YOLO (`v5_etapa2.pt`) e o OCR (`ocr/latin_g2.pth`). GPU NVIDIA é opcional; na CPU fica mais lento.
 
-## Como usar
+## Interface gráfica
+```powershell
+.\goldentest.ps1
+```
+(ou `python -m goldentest`). Abre uma janela com:
+- **Comparar:** arraste a tela do Figma e o print do app e clique em Comparar. As duas telas aparecem lado a lado com as divergências numeradas; clique numa divergência para dar zoom nela. Dá para desenhar com o mouse **regiões a ignorar** (hora, foto, nome) e recomparar. Exporta o relatório em HTML, JSON ou ZIP.
+- **Lote:** arraste vários arquivos ou uma pasta (`TELA_figma.png` + `TELA_app.png`) e veja aprovado/reprovado por tela.
+- **Configurações:** tolerâncias de posição, tamanho, cor e texto, salvas no seu computador.
+
+Na primeira vez a interface mostra um exemplo já comparado. Se os modelos não estiverem na pasta `modelos/`, o programa os baixa da
+[Release modelos-v1](https://github.com/TabordaG/goldentest/releases/tag/modelos-v1) (cerca de 35 MB, com verificação SHA-256).
+
+Por dentro, a interface é uma página servida por uma **API local** (FastAPI) que só atende o próprio computador (127.0.0.1)
+e exige um token gerado a cada execução. A janela usa o motor de navegador do sistema (pywebview); sem ele, abre no navegador padrão.
+Opções: `python -m goldentest interface --navegador` ou `--sem-janela` (só a API).
+
+## Linha de comando
 No PowerShell, dentro da pasta do projeto:
 
 ```powershell
@@ -70,6 +86,7 @@ resultado.aprovado, [d.descricao for d in resultado.divergencias]
 ```powershell
 & E:\GoldenTest_local\.venv\Scripts\python.exe avaliacao\rodar_avaliacao.py --relatorios
 & E:\GoldenTest_local\.venv\Scripts\python.exe tests\teste_basico.py
+& E:\GoldenTest_local\.venv\Scripts\python.exe tests\teste_api.py
 ```
 
 | Conjunto | Pares | Veredito certo | Defeitos achados | Alarmes falsos |
@@ -100,9 +117,11 @@ Sem OCR o software também reprovava os 20, mas descrevia todos como cor, removi
 ## Estrutura
 ```
 goldentest/   preparar · detectar · casar · comparar · residual · ocr · veredito · relatorio · nucleo · __main__
+              api (API local) · app (abre a janela) · modelos (onde estão / download) · web/ (a interface)
 config/       tolerancias.yaml
+modelos.json  versão, endereço e SHA-256 dos modelos da Release
 modelos/      v5_etapa2.pt (YOLO11s treinado na V5) · ocr/latin_g2.pth (EasyOCR)
 avaliacao/    gerar_pares.py · rodar_avaliacao.py · pares*/ gt*/ (gabarito) · relatorios/
 exemplos/     signin_* (print em outra proporção, fiel e com bug) · home_*
-tests/        teste_basico.py
+tests/        teste_basico.py · teste_api.py
 ```

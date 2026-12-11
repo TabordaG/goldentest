@@ -1,4 +1,5 @@
 # Atalho: roda o GoldenTest.
+#   .\goldentest.ps1                      abre a interface
 #   .\goldentest.ps1 comparar figma.png app.png --abrir
 #   .\goldentest.ps1 lote pasta_com_pares
 # Usa o Python de $env:GOLDENTEST_PYTHON, senão E:\GoldenTest_local\.venv, senão o "python" do PATH.

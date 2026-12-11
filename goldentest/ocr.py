@@ -9,19 +9,19 @@ from pathlib import Path
 import numpy as np
 import cv2
 
-PASTA_MODELO = Path(__file__).resolve().parent.parent / "modelos" / "ocr"
+from . import modelos
 TEXTUAIS = {"Texto", "Botao", "Campo", "Selecao", "Barra"}
 
 
 def disponivel():
-    return (PASTA_MODELO / "latin_g2.pth").exists()
+    return modelos.caminho("ocr").exists()
 
 
 @lru_cache(maxsize=1)
 def _leitor(gpu=True):
     import easyocr
     return easyocr.Reader(["pt", "en"], gpu=gpu, detector=False, verbose=False,
-                          model_storage_directory=str(PASTA_MODELO), download_enabled=False)
+                          model_storage_directory=str(modelos.caminho("ocr").parent), download_enabled=False)
 
 
 def _linhas(cinza, min_altura=6):

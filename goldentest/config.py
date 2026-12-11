@@ -3,8 +3,23 @@ import copy
 from pathlib import Path
 import yaml
 
-RAIZ = Path(__file__).resolve().parent.parent
+from .modelos import RAIZ
+from . import modelos
 PADRAO = RAIZ / "config" / "tolerancias.yaml"
+
+
+def USUARIO():
+    return modelos.pasta_dados() / "config.yaml"
+
+
+def salvar_usuario(ajustes):
+    """Guarda os ajustes da interface (só o que difere do padrão do projeto)."""
+    USUARIO().parent.mkdir(parents=True, exist_ok=True)
+    USUARIO().write_text(yaml.safe_dump(ajustes, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def padrao():
+    return yaml.safe_load(PADRAO.read_text(encoding="utf-8"))
 
 
 def _mesclar(base, novo):
@@ -18,10 +33,13 @@ def _mesclar(base, novo):
 
 def carregar(caminho=None, **sobrepor):
     cfg = yaml.safe_load(PADRAO.read_text(encoding="utf-8"))
+    if USUARIO().exists():                                  # ajustes salvos pela interface
+        _mesclar(cfg, yaml.safe_load(USUARIO().read_text(encoding="utf-8")))
     if caminho:
         _mesclar(cfg, yaml.safe_load(Path(caminho).read_text(encoding="utf-8")))
     _mesclar(cfg, sobrepor)
-    modelo = Path(cfg["modelo"])
-    if not modelo.is_absolute():
-        cfg["modelo"] = str(RAIZ / modelo)
+    if cfg.get("modelo") in (None, "", "modelos/v5_etapa2.pt"):    # padrão: o modelo gerenciado
+        cfg["modelo"] = str(modelos.caminho("yolo"))
+    elif not Path(cfg["modelo"]).is_absolute():
+        cfg["modelo"] = str(RAIZ / cfg["modelo"])
     return copy.deepcopy(cfg)

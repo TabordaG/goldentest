@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldenTest</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8961e'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><span class="logo">✓</span> GoldenTest <small id="versao"></small></div>
+  <nav>
+    <button class="aba ativa" data-aba="comparar">Comparar</button>
+    <button class="aba" data-aba="lote">Lote</button>
+    <button class="aba" data-aba="config">Configurações</button>
+  </nav>
+  <div class="estado" id="estado" title="Situação dos modelos"><span class="ponto"></span><span id="estado-texto">Verificando…</span></div>
+</header>
+
+<!-- preparação (primeira vez: baixa os modelos) -->
+<div id="preparo" class="preparo oculto">
+  <div class="cartao-preparo">
+    <div class="logo grande">✓</div>
+    <h1>Preparando o GoldenTest</h1>
+    <p id="preparo-texto">Baixando os modelos de detecção e leitura de texto (só na primeira vez).</p>
+    <div class="barra"><div id="preparo-barra"></div></div>
+    <p class="fraco" id="preparo-num"></p>
+    <button id="preparo-tentar" class="btn oculto">Tentar de novo</button>
+  </div>
+</div>
+
+<!-- ============ COMPARAR ============ -->
+<main id="aba-comparar" class="aba-conteudo">
+  <section class="entradas">
+    <label class="slot" id="slot-figma" data-lado="figma">
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="slot-miniatura"></div>
+      <div class="slot-texto"><b>Tela do Figma</b><span>Arraste o PNG ou clique para escolher</span></div>
+    </label>
+    <div class="versus">×</div>
+    <label class="slot" id="slot-app" data-lado="app">
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <div class="slot-miniatura"></div>
+      <div class="slot-texto"><b>Print do app</b><span>Arraste o print ou clique para escolher</span></div>
+    </label>
+    <button id="btn-comparar" class="btn primario" disabled>Comparar</button>
+    <button id="btn-exemplo" class="btn fantasma" title="Compara um par de exemplo que já vem com o programa">Ver exemplo</button>
+  </section>
+
+  <div id="aviso-exemplo" class="aviso-exemplo oculto">
+    <b>Exemplo:</b> no print do app, o botão “Sign In” ficou 14 px mais baixo que no Figma. Veja como o GoldenTest aponta isso.
+    Para testar as suas telas, escolha os dois arquivos acima.
+    <button class="fechar" onclick="this.parentElement.classList.add('oculto')">×</button>
+  </div>
+
+  <section class="area">
+    <div class="vazio" id="vazio">
+      <div class="vazio-ilustra">
+        <div class="tela-fake"><i></i><i></i><i class="b"></i></div>
+        <div class="seta">→</div>
+        <div class="tela-fake"><i></i><i></i><i class="b mov"></i></div>
+      </div>
+      <h2>Compare o design com o app rodando</h2>
+      <p>Escolha a tela exportada do Figma e o print da mesma tela no app.<br>O GoldenTest aponta o que mudou e diz se a tela está <b>aprovada</b> ou <b>reprovada</b>.</p>
+    </div>
+
+    <div class="visores oculto" id="visores">
+      <div class="ferramentas">
+        <div class="grupo">
+          <button class="btn icone" id="zoom-menos" title="Diminuir (Ctrl + roda do mouse)">−</button>
+          <span id="zoom-valor">100%</span>
+          <button class="btn icone" id="zoom-mais" title="Aumentar (Ctrl + roda do mouse)">+</button>
+          <button class="btn fantasma" id="zoom-ajustar">Ajustar</button>
+        </div>
+        <div class="grupo">
+          <button class="btn fantasma" id="btn-regiao" title="Desenhe na tela do Figma uma área a ignorar (hora, foto, nome…)">▭ Ignorar região</button>
+        </div>
+      </div>
+      <div class="paineis">
+        <div class="painel" id="painel-figma"><div class="rotulo">Figma <small>referência</small></div><div class="palco"><img><svg></svg></div></div>
+        <div class="painel" id="painel-app"><div class="rotulo">App <small>print</small></div><div class="palco"><img><svg></svg></div></div>
+      </div>
+      <div class="dica">Arraste para mover · roda do mouse rola · Ctrl + roda aproxima · clique numa caixa para ver o detalhe</div>
+    </div>
+
+    <aside class="lateral oculto" id="lateral">
+      <div class="veredito" id="veredito"></div>
+      <div class="lista-titulo">Divergências</div>
+      <ol class="lista" id="lista"></ol>
+      <div class="regioes oculto" id="regioes">
+        <div class="lista-titulo">Regiões ignoradas</div>
+        <ul id="regioes-lista"></ul>
+        <div class="linha-botoes">
+          <button class="btn primario pequeno" id="btn-refazer">Recomparar</button>
+          <button class="btn fantasma pequeno" id="btn-regioes-padrao" title="Ignorar estas regiões em todas as comparações">Salvar como padrão</button>
+        </div>
+      </div>
+      <div class="exportar">
+        <span>Exportar relatório</span>
+        <a class="btn fantasma pequeno" id="exp-html" download>HTML</a>
+        <a class="btn fantasma pequeno" id="exp-json" download>JSON</a>
+        <a class="btn fantasma pequeno" id="exp-zip" download>ZIP</a>
+      </div>
+    </aside>
+
+    <div class="carregando oculto" id="carregando">
+      <div class="giro"></div>
+      <div id="carregando-texto">Comparando…</div>
+      <small class="fraco">Detectando componentes, procurando cada um no app e lendo os textos</small>
+    </div>
+  </section>
+</main>
+
+<!-- ============ LOTE ============ -->
+<main id="aba-lote" class="aba-conteudo oculto">
+  <section class="cartao">
+    <h2>Comparar várias telas de uma vez</h2>
+    <p class="fraco">Os arquivos são pareados pelo nome: <code>Login_figma.png</code> com <code>Login_app.png</code>, <code>Home_figma.png</code> com <code>Home_app.png</code>, e assim por diante.</p>
+    <div class="soltar" id="lote-soltar">
+      <p><b>Arraste os arquivos ou uma pasta aqui</b></p>
+      <div class="linha-botoes centro">
+        <label class="btn fantasma">Escolher arquivos<input type="file" id="lote-arquivos" multiple accept="image/*" hidden></label>
+        <label class="btn fantasma">Escolher pasta<input type="file" id="lote-pasta" webkitdirectory hidden></label>
+      </div>
+      <p class="fraco" id="lote-resumo"></p>
+    </div>
+    <div class="linha-botoes"><button class="btn primario" id="btn-lote" disabled>Rodar lote</button></div>
+  </section>
+  <section class="cartao oculto" id="lote-resultado">
+    <div class="lote-cabecalho"><h2>Resultado</h2><span id="lote-placar"></span></div>
+    <div class="barra"><div id="lote-barra"></div></div>
+    <table class="tabela">
+      <thead><tr><th>Tela</th><th>Veredito</th><th>Erros</th><th>Avisos</th><th></th></tr></thead>
+      <tbody id="lote-linhas"></tbody>
+    </table>
+  </section>
+</main>
+
+<!-- ============ CONFIGURAÇÕES ============ -->
+<main id="aba-config" class="aba-conteudo oculto">
+  <section class="cartao">
+    <h2>Configurações</h2>
+    <p class="fraco">Os ajustes valem para as próximas comparações e ficam salvos no seu computador.</p>
+    <form id="form-config" class="form"></form>
+    <div class="linha-botoes">
+      <button class="btn primario" id="btn-salvar-config">Salvar</button>
+      <button class="btn fantasma" id="btn-padrao-config">Restaurar padrão</button>
+      <span class="fraco" id="config-msg"></span>
+    </div>
+  </section>
+  <section class="cartao">
+    <h2>Sobre</h2>
+    <p class="fraco" id="sobre"></p>
+  </section>
+</main>
+
+<div id="toast" class="toast oculto"></div>
+<script src="app.js"></script>
+</body>
+</html>
