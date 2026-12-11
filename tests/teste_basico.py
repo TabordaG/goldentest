@@ -9,7 +9,7 @@ from goldentest import comparar_telas, carregar_config
 from goldentest.preparar import ler_imagem, preparar
 
 FIG = RAIZ / "exemplos" / "signin_figma.png"
-cfg = carregar_config()
+cfg = carregar_config(usuario=False)
 falhas = 0
 
 
@@ -49,7 +49,7 @@ sem_email = fig.copy(); sem_email[440:475, 35:250] = 255      # some o rótulo "
 res, _ = comparar_telas(fig, sem_email, cfg)
 checar("rótulo apagado é REPROVADO como 'removido'",
        not res.aprovado and any(d.tipo == "removido" for d in res.divergencias))
-ignorado = carregar_config(ignorar_regioes=[[30, 430, 230, 50]])
+ignorado = carregar_config(usuario=False, ignorar_regioes=[[30, 430, 230, 50]])
 res, _ = comparar_telas(fig, sem_email, ignorado)
 checar("região ignorada não reprova", res.aprovado)
 
@@ -62,10 +62,20 @@ if ocr.disponivel():
     res, _ = comparar_telas(fig, trocado, cfg)
     checar("rótulo com texto trocado é REPROVADO", not res.aprovado)
     checar("…e aparece como divergência de 'texto'", any(d.tipo == "texto" for d in res.divergencias))
-    res, _ = comparar_telas(fig, fig.copy(), carregar_config())
+    res, _ = comparar_telas(fig, fig.copy(), carregar_config(usuario=False))
     checar("tela idêntica com OCR ligado continua APROVADA", res.aprovado)
 else:
     print("  (pulado: modelo de OCR não encontrado em modelos/ocr)")
+
+print("Erro × dado do cenário")
+from goldentest.dinamico import tipo_de_dado
+checar("e-mail diferente é dado", tipo_de_dado("tanya@gmail.com", "gabriel@ufmt.br", set()) == "e-mail")
+checar("valor diferente é dado", tipo_de_dado("- $5,99", "- $7,49", set()) == "valor")
+checar("nome próprio diferente é dado", tipo_de_dado("Tanya Myroniuk", "Gabriel Moreira", set()) == "nome")
+checar("rótulo fixo trocado NÃO é dado", tipo_de_dado("Settings", "Configurações", set()) is None)
+checar("texto cortado NÃO é dado", tipo_de_dado("Transaction History", "Transaction Hist…", set()) is None)
+checar("trocar por outro rótulo da tela NÃO é dado",
+       tipo_de_dado("Tanya Myroniuk", "Edit Profile", {"editprofile"}) is None)
 
 print(f"\n{'TUDO OK' if not falhas else f'{falhas} FALHA(S)'}")
 sys.exit(1 if falhas else 0)

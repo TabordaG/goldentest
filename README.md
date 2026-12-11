@@ -1,7 +1,30 @@
 # GoldenTest: a tela do app segue o Figma?
 
 Recebe o **PNG da tela no Figma** e o **print do app rodando**, aponta o que está diferente e dá o veredito
-**APROVADO / REPROVADO**, como um golden test. Versão 0.3: layout, cor e texto, com interface gráfica.
+**APROVADO / REPROVADO**, como um golden test. Versão 0.4: layout, cor e texto, com interface gráfica, e separa
+**erro de verdade** de **dado do cenário** (outro nome, outro e-mail, outros itens numa lista).
+
+## Erro × dado do cenário
+O Figma mostra a estrutura da tela com dados de exemplo; o app roda com uma conta real. Um golden test pixel a pixel
+reprova tudo o que muda. O GoldenTest separa três níveis:
+
+| Nível | Reprova? | Exemplos |
+|---|---|---|
+| **erro** | sim | botão de outra cor, elemento que sumiu, ícone maior, rótulo fixo trocado (“Settings” → “Configurações”) |
+| **aviso** | não | seção inteira deslocada poucos pixels |
+| **dado do cenário** | não | nome, e-mail, valores, datas, número do cartão, uma lista com outros itens ou um item a mais |
+
+Como decide:
+- **Textos de dados:** quando o texto lido pelo OCR mudou, o tipo do conteúdo diz se é dado (e-mail, valor, data, hora,
+  telefone, número ou nome próprio). Não é dado quando o texto do app é um rótulo que já existe na tela, quando é o texto do
+  Figma cortado, ou quando é uma palavra comum. Mesmo sendo dado, **o estilo tem de conferir**: tamanho da letra,
+  alinhamento, linha de base e cor. Um nome com a letra 40% maior reprova (`estilo`).
+- **Listas:** uma coluna de ícones com o mesmo passo vira uma lista. Se as linhas trazem valores e o app mostra outros
+  itens, a lista é de dados. Nesse caso o GoldenTest confere só a **estrutura de cada linha** contra o molde do Figma:
+  altura, ícone, alinhamento, quantidade de linhas de texto e tamanho da letra (`estrutura`).
+- **Marcar conteúdo dinâmico:** na interface, o botão ◆ desenha uma região onde o conteúdo pode mudar (foto, gráfico,
+  anúncio). Ali, conteúdo diferente, elemento a mais ou a menos viram dado; cor e estilo continuam sendo conferidos.
+  Diferente de **Ignorar região**, que não confere nada.
 
 ## Instalação
 ```powershell
@@ -22,11 +45,12 @@ Os modelos já vêm em `modelos/`: o YOLO (`v5_etapa2.pt`) e o OCR (`ocr/latin_g
 > Existe também `goldentest.ps1`, mas o Windows bloqueia scripts `.ps1` por padrão ("a execução de scripts foi desabilitada").
 > O `.bat` faz o mesmo e não depende dessa configuração.
 
-- **Comparar:** arraste a tela do Figma e o print do app e clique em Comparar. As duas telas aparecem lado a lado com as divergências numeradas; clique numa divergência para dar zoom nela. Dá para desenhar com o mouse **regiões a ignorar** (hora, foto, nome) e recomparar. Exporta o relatório em HTML, JSON ou ZIP.
+- **Comparar:** arraste a tela do Figma e o print do app e clique em Comparar. As duas telas aparecem lado a lado com as divergências numeradas; clique numa divergência para dar zoom nela. A lista separa **erros e avisos** dos **dados do cenário** (caixas tracejadas em cinza). Dá para desenhar com o mouse **regiões a ignorar** ou **conteúdo dinâmico** e recomparar. Exporta o relatório em HTML, JSON ou ZIP.
 - **Lote:** arraste vários arquivos ou uma pasta (`TELA_figma.png` + `TELA_app.png`) e veja aprovado/reprovado por tela.
-- **Configurações:** tolerâncias de posição, tamanho, cor e texto, salvas no seu computador.
+- **Configurações:** tolerâncias de posição, tamanho, cor, texto e dados do cenário, salvas no seu computador.
 
-Na primeira vez a interface mostra um exemplo já comparado. Se os modelos não estiverem na pasta `modelos/`, o programa os baixa da
+Na primeira vez a interface mostra um exemplo já comparado: a Home com outro usuário, outro cartão e outra lista de
+transações (4 dados do cenário) e 3 erros de verdade (“Sell All” de outra cor, botão “Receive” sumiu, botão de busca maior). Se os modelos não estiverem na pasta `modelos/`, o programa os baixa da
 [Release modelos-v1](https://github.com/TabordaG/goldentest/releases/tag/modelos-v1) (cerca de 35 MB, com verificação SHA-256).
 
 Por dentro, a interface é uma página servida por uma **API local** (FastAPI) que só atende o próprio computador (127.0.0.1)
@@ -37,10 +61,10 @@ Opções: `python -m goldentest interface --navegador` ou `--sem-janela` (só a 
 No PowerShell, dentro da pasta do projeto:
 
 ```powershell
-.\goldentest.bat comparar exemplos\signin_figma.png exemplos\signin_app_bug.png --abrir
+.\goldentest.bat comparar exemplos\home_real_figma.png exemplos\home_real_app.png --abrir
 ```
 
-- Saída no terminal: veredito e lista de divergências.
+- Saída no terminal: veredito e lista de divergências (`[REPROVA]`, `[aviso]` ou `[dado]`).
 - Relatório em `relatorios\<nome do app>\`:
   - `relatorio.html`: as duas telas lado a lado com as caixas numeradas, mais a tabela;
   - `resultado.json`: tudo em formato de dados, para outra ferramenta ler;
@@ -53,7 +77,7 @@ Vários pares de uma vez (arquivos `NOME_figma.png` + `NOME_app.png` na mesma pa
 .\goldentest.bat lote avaliacao\pares --saida relatorios\lote
 ```
 
-Outra configuração (tolerâncias, regiões a ignorar): copie `config\tolerancias.yaml`, edite e passe
+Outra configuração (tolerâncias, `ignorar_regioes`, `regioes_dinamicas`): copie `config\tolerancias.yaml`, edite e passe
 `--config meu.yaml`.
 
 Em Python:
@@ -73,10 +97,11 @@ resultado.aprovado, [d.descricao for d in resultado.divergencias]
 | 5 | Análise residual (`residual.py`) | Compensa o movimento de cada componente e analisa o que ainda mudou. Pega o que o detector não separou sozinho: setas, ícones dentro de linhas, textos pequenos |
 | 5b | Texto (`ocr.py`) | Nos componentes de texto (Texto, Botão, Campo, Seleção, Barra) cujos pixels mudaram, o OCR (EasyOCR, modelo latino pt/en) lê os dois lados e compara só letras e números. Também distingue "texto trocado" de "removido" |
 | 6 | Confirmar | Só vale divergência em que os pixels mudaram de verdade, o que filtra compressão e desfoque |
-| 7 | Veredito (`veredito.py`) | Junta componentes que andaram igual numa "seção deslocada", tira duplicatas (pai e filho), aplica as regiões ignoradas e as tolerâncias |
+| 6b | Dados do cenário (`dinamico.py`) | Acha listas e classifica textos: o que é dado vira `dado` (não reprova) se o estilo ou a estrutura confere; senão `estilo` ou `estrutura` |
+| 7 | Veredito (`veredito.py`) | Junta componentes que andaram igual numa "seção deslocada", tira duplicatas (pai e filho), junta pedaços vizinhos do mesmo problema (ícone + rótulo de um botão que sumiu), aplica as regiões ignoradas e as tolerâncias |
 | 8 | Relatório (`relatorio.py`) | HTML, JSON e PNGs marcados |
 
-**Tipos de divergência:** `removido`, `novo`, `deslocado`, `tamanho`, `cor`, `conteudo`, `texto`, `secao_deslocada`.
+**Tipos de divergência:** `removido`, `novo`, `deslocado`, `tamanho`, `cor`, `conteudo`, `texto`, `estilo`, `estrutura`, `secao_deslocada` e `dado` (não reprova).
 
 **Tolerâncias padrão** (`config/tolerancias.yaml`):
 - posição: até 3 px;
@@ -99,6 +124,11 @@ resultado.aprovado, [d.descricao for d in resultado.divergencias]
 | Sutis (3–6 px, brilho ±20%, ±10%) | 6 | 6/6 | 11/15 | 0 |
 | **Validação: telas e sorteio novos** | 14 | **14/14** | **33/36 (92%)** | 1 |
 | Texto (cortado ou trocado por outro rótulo) | 12 | 12/12 | 20/20 | 0 |
+| **Dados reais** (outro usuário/lista + erros de verdade) | 4 | 4/4 | 9/9 | 0 |
+
+No conjunto "dados reais" (`avaliacao/gerar_dinamico.py`), os 8 dados do cenário (nome, cargo, e-mail, titular, número do
+cartão, listas com outros itens) saem todos como `dado`, e nenhum vira erro. Antes dessa etapa, a mesma Home dava 23
+divergências, 20 delas só por causa dos dados.
 
 No conjunto de texto, 15 dos 20 defeitos saem descritos como `texto` com as duas leituras
 (ex.: Figma “Biometric”, app “Biome”); os outros 5 são reprovados como `removido` ou `conteudo`.
@@ -115,17 +145,20 @@ Sem OCR o software também reprovava os 20, mas descrevia todos como cor, removi
 - **Mudanças muito sutis de cor** (brilho ±20% em ícone claro sobre fundo claro) ficam abaixo do limiar de ruído.
 - **Componente que andou mais de 70 px** é procurado só pelo detector; se o detector não o achar, vira removido + novo.
 - **Telas com rolagem:** só a altura comum é comparada.
-- **Conteúdo dinâmico** (hora, nomes, fotos) precisa de `ignorar_regioes`.
+- **Dados do cenário:** "nome próprio" é uma heurística (2 a 4 palavras com inicial maiúscula). Um rótulo fixo de duas
+  palavras trocado por outro nome pode passar como dado; nesse caso, só o estilo é conferido. Fotos, gráficos e textos
+  livres sem padrão precisam ser marcados como **conteúdo dinâmico**.
+- **Listas** precisam de uma coluna de ícones (3 ou mais) com o mesmo passo; listas sem ícone ainda não são reconhecidas.
 - **A barra de status é cortada por fração fixa** (padrão 5,5%); ajuste `barra_status.app` para prints Android (cerca de 0,03–0,04).
 
 ## Estrutura
 ```
 goldentest/   preparar · detectar · casar · comparar · residual · ocr · veredito · relatorio · nucleo · __main__
-              api (API local) · app (abre a janela) · modelos (onde estão / download) · web/ (a interface)
+              dinamico (erro × dado do cenário) · api (API local) · app (abre a janela) · modelos · web/ (a interface)
 config/       tolerancias.yaml
 modelos.json  versão, endereço e SHA-256 dos modelos da Release
 modelos/      v5_etapa2.pt (YOLO11s treinado na V5) · ocr/latin_g2.pth (EasyOCR)
-avaliacao/    gerar_pares.py · rodar_avaliacao.py · pares*/ gt*/ (gabarito) · relatorios/
-exemplos/     signin_* (print em outra proporção, fiel e com bug) · home_*
+avaliacao/    gerar_pares.py · gerar_exemplo_real.py · gerar_dinamico.py · rodar_avaliacao.py · pares*/ gt*/ (gabarito)
+exemplos/     home_real_* (exemplo inicial: dados reais + 3 erros) · signin_* (outra proporção, fiel e com bug) · home_*
 tests/        teste_basico.py · teste_api.py
 ```

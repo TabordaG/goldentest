@@ -1,0 +1,45 @@
+{
+  "tela": "Profile",
+  "defeitos": [
+    {
+      "tipo": "texto",
+      "o_que": "menu Settings virou Configurações",
+      "regiao": [
+        117,
+        1138,
+        109,
+        29
+      ]
+    },
+    {
+      "tipo": "removido",
+      "o_que": "selo de notificações (2) não aparece",
+      "regiao": [
+        665,
+        798,
+        36,
+        38
+      ]
+    }
+  ],
+  "dados": [
+    {
+      "o_que": "nome do usuário",
+      "regiao": [
+        220,
+        278,
+        300,
+        45
+      ]
+    },
+    {
+      "o_que": "cargo do usuário",
+      "regiao": [
+        222,
+        337,
+        220,
+        34
+      ]
+    }
+  ]
+}

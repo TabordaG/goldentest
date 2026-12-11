@@ -7,9 +7,9 @@ from .detectar import detectar
 from .casar import casar
 from .comparar import cinza, mapa_diferenca, pixels_mudados, diferenca_cor
 from .residual import dif_compensada, mapa_residual, regioes, analisar
-from .veredito import agrupar_secoes, limpar_aninhados, ignorar, decidir, _direcao
+from .veredito import agrupar_secoes, limpar_aninhados, fundir_vizinhos, ignorar, decidir, _direcao
 from .tipos import Divergencia, Resultado, NOMES
-from . import ocr
+from . import ocr, dinamico
 
 MIN_PX = 12          # pixels mudados para uma divergência ser real (e não ruído de compressão)
 
@@ -60,10 +60,11 @@ def comparar_telas(figma, app, cfg=None):
 
     achados = []                    # (Divergencia, caixa_f_norm, caixa_a_norm)
 
-    def registrar(tipo, nome, med, cf, ca, classe=""):
-        d = Divergencia(tipo=tipo, descricao=_texto(tipo, nome, med), classe=classe, medidas=med,
-                        caixa_figma=telas.para_figma(cf), caixa_app=telas.para_app(ca))
+    def registrar(tipo, nome, med, cf, ca, classe="", severidade="erro", descricao=None):
+        d = Divergencia(tipo=tipo, descricao=descricao or _texto(tipo, nome, med), classe=classe, medidas=med,
+                        caixa_figma=telas.para_figma(cf), caixa_app=telas.para_app(ca), severidade=severidade)
         achados.append((d, cf, ca))
+        return achados[-1]
 
     # 1) componentes achados no app: mudou de tamanho, de lugar ou de cor?
     for p in pares:
@@ -143,9 +144,32 @@ def comparar_telas(figma, app, cfg=None):
                 if dono else "Elemento")
         registrar(tipo, nome, med, caixa, ca)
 
+    # 4) erro × dado do cenário real (listas dinâmicas, textos de dados, regiões marcadas)
+    achados = dinamico.aplicar(list(achados), telas, comps_f, comps_a, cfg, registrar)
+
     divs = [d for d, _, _ in achados]
     divs = agrupar_secoes(divs, cfg)
     divs = limpar_aninhados(divs)
+    divs = fundir_vizinhos(divs)
+    if usar_ocr:                                       # "Elemento" sem nome: se for um texto, diz qual
+        for d in divs:
+            if d.descricao.startswith("Elemento") and d.tipo in ("cor", "removido", "deslocado", "tamanho") \
+                    and d.caixa_figma and not d.medidas.get("texto_figma"):
+                x, y, w, h = d.caixa_figma
+                b = [x, y - telas.corte_figma, x + w, y - telas.corte_figma + h]
+                # o texto detectado que contém a mancha (a mancha às vezes pega só parte das letras)
+                def inter(c):
+                    return max(0, min(c[2], b[2]) - max(c[0], b[0])) * max(0, min(c[3], b[3]) - max(c[1], b[1]))
+                donos = [c for c in comps_f if c.classe == "Texto" and inter(c.caixa) >= 0.5 * w * h]
+                alvo = (min(donos, key=lambda c: c.largura * c.altura).caixa if donos else
+                        ocr.estender_linha(telas.figma, [b[0], b[1] - 4, b[2], b[3] + 4]))
+                donos = donos or [None]
+                t, conf = ocr.ler(telas.figma, alvo)
+                if conf >= 0.5 and len(ocr.chave(t)) >= 2:
+                    d.medidas = {**d.medidas, "texto_figma": t}
+                    d.descricao = _texto(d.tipo, "Texto", d.medidas)
+                    if donos:
+                        d.caixa_figma = telas.para_figma([min(alvo[0], b[0]), min(alvo[1], b[1]), max(alvo[2], b[2]), max(alvo[3], b[3])])
     divs = ignorar(divs, cfg.get("ignorar_regioes") or [])
     aprovado = decidir(divs, cfg)
     info = {"componentes_figma": len(comps_f), "componentes_app": len(comps_a), "pares": len(pares),

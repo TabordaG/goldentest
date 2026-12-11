@@ -93,3 +93,24 @@ def comparar(img_f, caixa_f, img_a, caixa_a, cfg, exigente=False):
     if exigente and max(len(kf), len(ka)) < 2:
         return tf, ta, False
     return tf, ta, True
+
+
+def estender_linha(img_bgr, caixa, lacuna=18):
+    """Alarga a caixa para os lados enquanto houver letras na mesma faixa (lacunas de até `lacuna` px)."""
+    H, W = img_bgr.shape[:2]
+    x1, y1, x2, y2 = (int(round(v)) for v in caixa)
+    y1, y2 = max(y1, 0), min(y2, H)
+    if y2 - y1 < 3:
+        return caixa
+    g = cv2.cvtColor(img_bgr[y1:y2], cv2.COLOR_BGR2GRAY).astype(np.int16)
+    fundo = np.median(np.concatenate([g[0], g[-1]]))
+    tem = (np.abs(g - fundo) > 40).any(axis=0)
+    a, vazio = max(x1, 0), 0
+    while a > 0 and vazio <= lacuna:
+        a -= 1
+        vazio = 0 if tem[a] else vazio + 1
+    b, vazio = min(x2, W - 1), 0
+    while b < W - 1 and vazio <= lacuna:
+        b += 1
+        vazio = 0 if tem[b] else vazio + 1
+    return [a + lacuna, y1, b - lacuna + 1, y2]

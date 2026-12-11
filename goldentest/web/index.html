@@ -49,8 +49,9 @@
   </section>
 
   <div id="aviso-exemplo" class="aviso-exemplo oculto">
-    <b>Exemplo:</b> no print do app, o botão “Sign In” ficou 14 px mais baixo que no Figma. Veja como o GoldenTest aponta isso.
-    Para testar as suas telas, escolha os dois arquivos acima.
+    <b>Exemplo:</b> a Home do app rodando com uma conta real. O nome, o titular e o número do cartão e os itens da lista
+    são outros (dados do cenário, não reprovam), mas há 3 erros de verdade: o link “Sell All” mudou de cor, o botão “Receive”
+    sumiu e o botão de busca ficou maior. Para testar as suas telas, escolha os dois arquivos acima.
     <button class="fechar" onclick="this.parentElement.classList.add('oculto')">×</button>
   </div>
 
@@ -74,7 +75,8 @@
           <button class="btn fantasma" id="zoom-ajustar">Ajustar</button>
         </div>
         <div class="grupo">
-          <button class="btn fantasma" id="btn-regiao" title="Desenhe na tela do Figma uma área a ignorar (hora, foto, nome…)">▭ Ignorar região</button>
+          <button class="btn fantasma" id="btn-regiao" title="Desenhe na tela do Figma uma área a ignorar por completo (anúncio, animação…)">▭ Ignorar região</button>
+          <button class="btn fantasma" id="btn-dinamica" title="Desenhe na tela do Figma uma área com dados do cenário (nome, saldo, lista…): o conteúdo pode mudar, mas a cor e a posição continuam sendo conferidas">◆ Marcar conteúdo dinâmico</button>
         </div>
       </div>
       <div class="paineis">
@@ -86,14 +88,16 @@
 
     <aside class="lateral oculto" id="lateral">
       <div class="veredito" id="veredito"></div>
-      <div class="lista-titulo">Divergências</div>
+      <div class="lista-titulo">Erros e avisos</div>
       <ol class="lista" id="lista"></ol>
+      <div class="lista-titulo dados oculto" id="titulo-dados">Dados do cenário <small>— não reprovam</small></div>
+      <ol class="lista" id="lista-dados"></ol>
       <div class="regioes oculto" id="regioes">
-        <div class="lista-titulo">Regiões ignoradas</div>
+        <div class="lista-titulo">Regiões marcadas</div>
         <ul id="regioes-lista"></ul>
         <div class="linha-botoes">
           <button class="btn primario pequeno" id="btn-refazer">Recomparar</button>
-          <button class="btn fantasma pequeno" id="btn-regioes-padrao" title="Ignorar estas regiões em todas as comparações">Salvar como padrão</button>
+          <button class="btn fantasma pequeno" id="btn-regioes-padrao" title="Usar estas regiões em todas as comparações">Salvar como padrão</button>
         </div>
       </div>
       <div class="exportar">
@@ -131,7 +135,7 @@
     <div class="lote-cabecalho"><h2>Resultado</h2><span id="lote-placar"></span></div>
     <div class="barra"><div id="lote-barra"></div></div>
     <table class="tabela">
-      <thead><tr><th>Tela</th><th>Veredito</th><th>Erros</th><th>Avisos</th><th></th></tr></thead>
+      <thead><tr><th>Tela</th><th>Veredito</th><th>Erros</th><th>Avisos</th><th>Dados</th><th></th></tr></thead>
       <tbody id="lote-linhas"></tbody>
     </table>
   </section>

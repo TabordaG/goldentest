@@ -66,9 +66,59 @@ def limpar_aninhados(divs):
                     fora.add(j)          # o filho só acompanhou o pai: uma falha só
                 elif a.tipo == "removido" and b.tipo == "removido":
                     fora.add(j)          # sumiu o pai: os filhos não contam
-                elif a.tipo != "removido" and a.tipo != "secao_deslocada":
+                elif a.tipo not in ("removido", "secao_deslocada", "dado"):
                     fora.add(i)          # mudou o filho: o pai "mudou" por causa dele
     return [d for k, d in enumerate(divs) if k not in fora]
+
+
+def _vizinhos(a, b, folga_v=16):
+    ax1, ay1, ax2, ay2 = a[0], a[1], a[0] + a[2], a[1] + a[3]
+    bx1, by1, bx2, by2 = b[0], b[1], b[0] + b[2], b[1] + b[3]
+    sobre_v = min(ay2, by2) - max(ay1, by1)
+    sobre_h = min(ax2, bx2) - max(ax1, bx1)
+    mesma_linha = sobre_v >= 0.5 * min(a[3], b[3]) and -20 <= sobre_h            # lado a lado, até 20 px
+    empilhados = sobre_h >= 0.5 * min(a[2], b[2]) and -folga_v <= sobre_v         # um sobre o outro
+    return mesma_linha or empilhados
+
+
+def fundir_vizinhos(divs):
+    """Uma falha só quando o mesmo problema aparece em pedaços vizinhos (ex.: 'Sell' e 'All' com a mesma cor
+    errada; o ícone e o rótulo de um botão que sumiu)."""
+    tipos = ("cor", "removido", "novo")
+    mudou = True
+    while mudou:
+        mudou = False
+        for i, a in enumerate(divs):
+            for j, b in enumerate(divs):
+                if j <= i or a.tipo != b.tipo or not a.caixa_figma or not b.caixa_figma:
+                    continue
+                regiao = a.tipo == "dado" and a.medidas.get("motivo") == b.medidas.get("motivo") == "regiao"
+                if a.tipo not in tipos and not regiao:
+                    continue
+                if not _vizinhos(a.caixa_figma, b.caixa_figma, 45 if a.tipo in ("removido", "novo") else 16):
+                    continue
+                maior = max((a, b), key=lambda d: (bool(d.medidas.get("texto_figma")), d.caixa_figma[2] * d.caixa_figma[3]))
+                outro = b if maior is a else a
+                if regiao:
+                    pass
+                elif a.tipo in ("removido", "novo"):
+                    rot = f" “{maior.medidas['texto_figma']}”" if maior.medidas.get("texto_figma") else ""
+                    onde = ("acima" if outro.caixa_figma[1] < maior.caixa_figma[1] - 10 else
+                            "abaixo" if outro.caixa_figma[1] > maior.caixa_figma[1] + 10 else "ao lado")
+                    verbo = "estão no Figma e não aparecem no app" if a.tipo == "removido" else "aparecem no app e não existem no Figma"
+                    base = NOMES.get(maior.classe, maior.classe) or "Elemento"
+                    maior.descricao = f"{base}{rot} e o elemento {onde} dele: {verbo}"
+                elif a.tipo == "cor":
+                    maior.medidas = {**maior.medidas, "deltaE": max(a.medidas.get("deltaE", 0), b.medidas.get("deltaE", 0))}
+                maior.caixa_figma = _uniao([a.caixa_figma, b.caixa_figma])
+                if a.caixa_app and b.caixa_app:
+                    maior.caixa_app = _uniao([a.caixa_app, b.caixa_app])
+                divs = [d for d in divs if d is not outro]
+                mudou = True
+                break
+            if mudou:
+                break
+    return divs
 
 
 def ignorar(divs, regioes):
@@ -81,7 +131,9 @@ def ignorar(divs, regioes):
 
 def decidir(divs, cfg):
     for d in divs:
-        if d.tipo != "secao_deslocada":
+        if d.tipo == "dado":
+            d.severidade = "info"                       # dado do cenário real: informa, não reprova
+        elif d.tipo != "secao_deslocada":
             d.severidade = "erro" if d.tipo in cfg["reprova_se"] else "aviso"
         elif "secao_deslocada" not in cfg["reprova_se"]:
             d.severidade = "aviso"

@@ -1,0 +1,36 @@
+{
+  "tela": "Sign-In",
+  "defeitos": [
+    {
+      "tipo": "cor",
+      "o_que": "botão Sign In verde em vez de azul",
+      "regiao": [
+        39,
+        815,
+        670,
+        113
+      ]
+    },
+    {
+      "tipo": "removido",
+      "o_que": "rótulo Password não aparece",
+      "regiao": [
+        40,
+        611,
+        137,
+        26
+      ]
+    }
+  ],
+  "dados": [
+    {
+      "o_que": "e-mail no campo",
+      "regiao": [
+        120,
+        505,
+        400,
+        45
+      ]
+    }
+  ]
+}

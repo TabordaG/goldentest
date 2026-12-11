@@ -2,8 +2,8 @@
 
   GET  /api/status                      versão, modelos (download), se está pronto
   GET  /api/config | PUT | DELETE       configuração (ajustes do usuário por cima do padrão)
-  POST /api/comparar                    multipart: figma, app, [ignorar = JSON [[x,y,w,h], ...]]
-  POST /api/comparar/{id}/refazer       JSON {"ignorar": [...]}: recompara com novas regiões ignoradas
+  POST /api/comparar                    multipart: figma, app, [ignorar | dinamicas = JSON [[x,y,w,h], ...]]
+  POST /api/comparar/{id}/refazer       JSON {"ignorar": [...], "dinamicas": [...]}: recompara com novas regiões
   GET  /api/exemplo                     compara o par de exemplo (para mostrar o software funcionando)
   GET  /api/imagem/{id}/{figma|app}     imagem original
   GET  /api/relatorio/{id}.html|.json   relatório para baixar
@@ -65,15 +65,18 @@ def _exigir_modelos():
         raise HTTPException(503, "Os modelos ainda estão sendo baixados. Aguarde a barra de progresso terminar.")
 
 
-def _rodar(fig, app_img, nome_f, nome_a, ignorar=None, id_=None):
+def _rodar(fig, app_img, nome_f, nome_a, ignorar=None, id_=None, dinamicas=None):
     cfg = config.carregar()
     if ignorar is not None:
         cfg["ignorar_regioes"] = [list(map(int, r)) for r in ignorar]
+    if dinamicas is not None:
+        cfg["regioes_dinamicas"] = [list(map(int, r)) for r in dinamicas]
     with _trava_modelo:
         res, telas = comparar_telas(fig, app_img, cfg)
     id_ = id_ or uuid.uuid4().hex[:12]
     _resultados[id_] = {"res": res, "telas": telas, "figma": fig, "app": app_img,
-                        "nome_figma": nome_f, "nome_app": nome_a, "ignorar": cfg["ignorar_regioes"]}
+                        "nome_figma": nome_f, "nome_app": nome_a, "ignorar": cfg["ignorar_regioes"],
+                        "dinamicas": cfg.get("regioes_dinamicas") or []}
     _resultados.move_to_end(id_)
     while len(_resultados) > MAX_RESULTADOS:
         _resultados.popitem(last=False)
@@ -87,9 +90,10 @@ def _resumo(id_):
         "id": id_, "aprovado": res.aprovado,
         "erros": sum(d.severidade == "erro" for d in res.divergencias),
         "avisos": sum(d.severidade == "aviso" for d in res.divergencias),
+        "dados": sum(d.severidade == "info" for d in res.divergencias),
         "figma": {"nome": r["nome_figma"], "largura": r["figma"].shape[1], "altura": r["figma"].shape[0]},
         "app": {"nome": r["nome_app"], "largura": r["app"].shape[1], "altura": r["app"].shape[0]},
-        "ignorar": r["ignorar"],
+        "ignorar": r["ignorar"], "dinamicas": r["dinamicas"],
         "divergencias": [asdict(d) for d in res.divergencias],
         "info": {k: v for k, v in res.info.items() if not isinstance(v, (list, dict)) or k == "desloc"},
     })
@@ -121,7 +125,8 @@ def baixar_modelos():
     return modelos.estado
 
 
-EDITAVEIS = ("tolerancias", "texto", "secao", "barra_status", "ignorar_regioes", "conf_minima")
+EDITAVEIS = ("tolerancias", "texto", "dinamico", "secao", "barra_status", "ignorar_regioes", "regioes_dinamicas",
+             "conf_minima")
 
 
 @app.get("/api/config")
@@ -145,12 +150,13 @@ def restaurar_config():
 
 @app.post("/api/comparar")
 async def comparar(figma: UploadFile = File(...), app_: UploadFile = File(..., alias="app"),
-                   ignorar: str = Form(None)):
+                   ignorar: str = Form(None), dinamicas: str = Form(None)):
     _exigir_modelos()
     f, a = await _ler_upload(figma), await _ler_upload(app_)
     regs = json.loads(ignorar) if ignorar else None
+    dins = json.loads(dinamicas) if dinamicas else None
     try:
-        _, resumo = await _em_thread(_rodar, f, a, figma.filename, app_.filename, regs)
+        _, resumo = await _em_thread(_rodar, f, a, figma.filename, app_.filename, regs, None, dins)
     except Exception as e:
         raise HTTPException(500, f"Erro ao comparar: {e}")
     return resumo
@@ -168,7 +174,7 @@ async def refazer(id_: str, request: Request):
     r = _pegar(id_)
     corpo = await request.json()
     _, resumo = await _em_thread(_rodar, r["figma"], r["app"], r["nome_figma"], r["nome_app"],
-                                 corpo.get("ignorar", []), id_)
+                                 corpo.get("ignorar", []), id_, corpo.get("dinamicas", []))
     return resumo
 
 
@@ -176,8 +182,8 @@ async def refazer(id_: str, request: Request):
 async def exemplo():
     _exigir_modelos()
     ex = modelos.RAIZ / "exemplos"
-    _, resumo = await _em_thread(_rodar, ler_imagem(ex / "signin_figma.png"), ler_imagem(ex / "signin_app_bug.png"),
-                                 "signin_figma.png (exemplo)", "signin_app_bug.png (exemplo)")
+    _, resumo = await _em_thread(_rodar, ler_imagem(ex / "home_real_figma.png"), ler_imagem(ex / "home_real_app.png"),
+                                 "home_real_figma.png (exemplo)", "home_real_app.png (exemplo)")
     return resumo
 
 
@@ -233,7 +239,8 @@ def _rodar_lote(id_, pares):
         try:
             f = decodificar(p["figma"][1], p["figma"][0]); a = decodificar(p["app"][1], p["app"][0])
             rid, resumo = _rodar(f, a, p["figma"][0], p["app"][0])
-            item.update(estado="ok", id=rid, aprovado=resumo["aprovado"], erros=resumo["erros"], avisos=resumo["avisos"])
+            item.update(estado="ok", id=rid, aprovado=resumo["aprovado"], erros=resumo["erros"], avisos=resumo["avisos"],
+                        dados=resumo["dados"])
         except Exception as e:
             item.update(estado="erro", erro=str(e))
     lote["fim"] = True

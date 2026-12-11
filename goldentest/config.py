@@ -31,9 +31,10 @@ def _mesclar(base, novo):
     return base
 
 
-def carregar(caminho=None, **sobrepor):
+def carregar(caminho=None, usuario=True, **sobrepor):
+    """Padrão do projeto + ajustes salvos pela interface (usuario=False ignora esses ajustes) + arquivo + sobrepor."""
     cfg = yaml.safe_load(PADRAO.read_text(encoding="utf-8"))
-    if USUARIO().exists():                                  # ajustes salvos pela interface
+    if usuario and USUARIO().exists():                                  # ajustes salvos pela interface
         _mesclar(cfg, yaml.safe_load(USUARIO().read_text(encoding="utf-8")))
     if caminho:
         _mesclar(cfg, yaml.safe_load(Path(caminho).read_text(encoding="utf-8")))

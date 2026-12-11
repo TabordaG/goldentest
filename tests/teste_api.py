@@ -39,13 +39,22 @@ with open(ex / "home_figma.png", "rb") as f:
     ruim = c.post("/api/comparar", headers=H, files={"figma": ("f.png", f, "image/png"), "app": ("a.png", b"xx", "image/png")})
 checar("arquivo que não é imagem → erro 400", ruim.status_code == 400)
 
+print("Erro × dado do cenário (exemplo Home)")
+e = c.get("/api/exemplo", headers=H).json()
+tipos_erro = sorted(d["tipo"] for d in e["divergencias"] if d["severidade"] == "erro")
+checar("exemplo REPROVADO com os 3 erros reais (cor, removido, tamanho)", e["aprovado"] is False and tipos_erro == ["cor", "removido", "tamanho"])
+checar("nome, titular, número e lista viram dado do cenário (4)", e["dados"] == 4)
+rem = next(d for d in e["divergencias"] if d["tipo"] == "removido")["caixa_figma"]
+e2 = c.post(f"/api/comparar/{e['id']}/refazer", headers=H, json={"ignorar": [], "dinamicas": [[rem[0] - 5, rem[1] - 5, rem[2] + 10, rem[3] + 10]]}).json()
+checar("marcar o botão sumido como dinâmico tira esse erro", e2["erros"] == 2 and e2["dinamicas"])
+
 print("Configuração")
 cfg = c.get("/api/config", headers=H).json()["atual"]
-cfg["tolerancias"]["posicao_px"] = 30
+cfg["dinamico"]["ativo"] = False
 c.put("/api/config", headers=H, json=cfg)
-checar("tolerância maior aprova o exemplo", c.get("/api/exemplo", headers=H).json()["aprovado"] is True)
+checar("sem separar dados, os dados viram erro", c.get("/api/exemplo", headers=H).json()["erros"] > 6)
 c.delete("/api/config", headers=H)
-checar("restaurar padrão volta a reprovar", c.get("/api/exemplo", headers=H).json()["aprovado"] is False)
+checar("restaurar padrão volta a separar", c.get("/api/exemplo", headers=H).json()["dados"] == 4)
 
 print(f"\n{'TUDO OK' if not falhas else f'{falhas} FALHA(S)'}")
 sys.exit(1 if falhas else 0)

@@ -1,0 +1,36 @@
+{
+  "tela": "Transaction History",
+  "defeitos": [
+    {
+      "tipo": "removido",
+      "o_que": "link See All não aparece",
+      "regiao": [
+        615,
+        247,
+        96,
+        39
+      ]
+    },
+    {
+      "tipo": "tamanho",
+      "o_que": "título 20% maior",
+      "regiao": [
+        189,
+        118,
+        374,
+        52
+      ]
+    }
+  ],
+  "dados": [
+    {
+      "o_que": "lista com outros itens e valores",
+      "regiao": [
+        30,
+        330,
+        690,
+        1120
+      ]
+    }
+  ]
+}

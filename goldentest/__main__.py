@@ -16,7 +16,7 @@ from .relatorio import salvar
 def _imprimir(res, destino):
     print(("✔ APROVADO" if res.aprovado else "✘ REPROVADO") + f"  ({len(res.divergencias)} divergência(s))")
     for d in res.divergencias:
-        print(f"  {d.numero:>2}. [{'REPROVA' if d.severidade == 'erro' else 'aviso'}] {d.descricao}")
+        print(f"  {d.numero:>2}. [{ {'erro': 'REPROVA', 'aviso': 'aviso', 'info': 'dado'}[d.severidade] }] {d.descricao}")
     print(f"Relatório: {destino}")
 
 

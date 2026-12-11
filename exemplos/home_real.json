@@ -1,0 +1,78 @@
+{
+  "erros": [
+    {
+      "tipo": "cor",
+      "o_que": "link “Sell All” cinza em vez de azul",
+      "caixa": [
+        617,
+        935,
+        91,
+        39
+      ]
+    },
+    {
+      "tipo": "removido",
+      "o_que": "botão “Receive” não aparece",
+      "caixa": [
+        224,
+        730,
+        114,
+        152
+      ]
+    },
+    {
+      "tipo": "tamanho",
+      "o_que": "botão de busca 30% maior",
+      "caixa": [
+        625,
+        115,
+        85,
+        85
+      ]
+    }
+  ],
+  "dados_diferentes": [
+    {
+      "o_que": "nome do usuário",
+      "figma": "Tanya Myroniuk",
+      "app": "Gabriel Moreira",
+      "caixa": [
+        169,
+        149,
+        301,
+        53
+      ]
+    },
+    {
+      "o_que": "titular do cartão",
+      "figma": "AR Jonson",
+      "app": "G Moreira",
+      "caixa": [
+        77,
+        499,
+        136,
+        34
+      ]
+    },
+    {
+      "o_que": "últimos dígitos do cartão",
+      "figma": "7852",
+      "app": "3019",
+      "caixa": [
+        541,
+        414,
+        115,
+        63
+      ]
+    },
+    {
+      "o_que": "lista de transações com um item a mais (Spotify Premium) e outro valor",
+      "caixa": [
+        20,
+        1005,
+        700,
+        457
+      ]
+    }
+  ]
+}

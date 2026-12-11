@@ -15,9 +15,16 @@ CORES = {  # BGR para desenhar, e o mesmo em hexadecimal para a tabela
     "cor": ((160, 0, 220), "#dc00a0"),
     "conteudo": ((0, 150, 110), "#6e9600"),
     "texto": ((90, 90, 90), "#5a5a5a"),
+    "estilo": ((30, 105, 210), "#d2691e"),
+    "estrutura": ((60, 20, 160), "#a0143c"),
+    "dado": ((170, 160, 150), "#96a0aa"),
 }
 ROTULOS = {"removido": "Removido", "novo": "Novo", "deslocado": "Deslocado", "secao_deslocada": "Seção deslocada",
-           "tamanho": "Tamanho", "cor": "Cor", "conteudo": "Conteúdo", "texto": "Texto"}
+           "tamanho": "Tamanho", "cor": "Cor", "conteudo": "Conteúdo", "texto": "Texto",
+           "estilo": "Estilo do dado", "estrutura": "Estrutura da lista", "dado": "Dado do cenário"}
+
+
+EFEITO = {"erro": "reprova", "aviso": "aviso", "info": "ok (dado)"}
 
 
 def desenhar(img, divs, lado):
@@ -29,7 +36,15 @@ def desenhar(img, divs, lado):
             continue
         bgr = CORES[d.tipo][0]
         x, y, w, h = c
-        cv2.rectangle(out, (x, y), (x + w, y + h), bgr, esp if d.severidade == "erro" else max(1, esp // 2))
+        if d.severidade == "info":                       # dado do cenário: tracejado fino
+            for i in range(x, x + w, 14):
+                cv2.line(out, (i, y), (min(i + 7, x + w), y), bgr, max(1, esp // 2))
+                cv2.line(out, (i, y + h), (min(i + 7, x + w), y + h), bgr, max(1, esp // 2))
+            for j in range(y, y + h, 14):
+                cv2.line(out, (x, j), (x, min(j + 7, y + h)), bgr, max(1, esp // 2))
+                cv2.line(out, (x + w, j), (x + w, min(j + 7, y + h)), bgr, max(1, esp // 2))
+        else:
+            cv2.rectangle(out, (x, y), (x + w, y + h), bgr, esp if d.severidade == "erro" else max(1, esp // 2))
         rot = str(d.numero)
         esc = max(0.5, img.shape[1] / 900)
         (tw, th), _ = cv2.getTextSize(rot, cv2.FONT_HERSHEY_SIMPLEX, esc, 2)
@@ -56,6 +71,7 @@ def salvar(resultado, telas, pasta, nome_figma="figma", nome_app="app"):
              "figma": nome_figma, "app": nome_app, "data": datetime.now().isoformat(timespec="seconds"),
              "erros": sum(d.severidade == "erro" for d in divs),
              "avisos": sum(d.severidade == "aviso" for d in divs),
+             "dados": sum(d.severidade == "info" for d in divs),
              "info": {k: (list(v) if isinstance(v, tuple) else v) for k, v in resultado.info.items()},
              "divergencias": [asdict(d) for d in divs]}
     (pasta / "resultado.json").write_text(json.dumps(dados, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -63,7 +79,7 @@ def salvar(resultado, telas, pasta, nome_figma="figma", nome_app="app"):
     linhas = "".join(
         f"<tr><td><span class='n' style='background:{CORES[d.tipo][1]}'>{d.numero}</span></td>"
         f"<td>{ROTULOS[d.tipo]}</td><td>{html.escape(d.descricao)}</td>"
-        f"<td class='{d.severidade}'>{'reprova' if d.severidade == 'erro' else 'aviso'}</td>"
+        f"<td class='{d.severidade}'>{EFEITO[d.severidade]}</td>"
         f"<td class='m'>{html.escape(', '.join(f'{k}={v}' for k, v in d.medidas.items()))}</td></tr>"
         for d in divs) or "<tr><td colspan=5>Nenhuma divergência encontrada.</td></tr>"
     ok = resultado.aprovado
@@ -81,10 +97,10 @@ body{{font-family:system-ui,Segoe UI,sans-serif;margin:24px;color:#1d2330;backgr
 table{{border-collapse:collapse;margin-top:24px;background:#fff;width:100%;max-width:1100px}}
 td,th{{border-bottom:1px solid #e3e6ea;padding:8px 10px;text-align:left;vertical-align:top}}
 th{{background:#eef0f3}} .n{{display:inline-block;min-width:22px;text-align:center;color:#fff;border-radius:4px;font-weight:700}}
-.erro{{color:#d93025;font-weight:600}} .aviso{{color:#b8860b}} .m{{font-family:Consolas,monospace;font-size:12px;color:#5b6270}}
+.erro{{color:#d93025;font-weight:600}} .aviso{{color:#b8860b}} .info{{color:#6b7480}} .m{{font-family:Consolas,monospace;font-size:12px;color:#5b6270}}
 </style></head><body>
 <div class="v">{'✔ APROVADO' if ok else '✘ REPROVADO'}</div>
-<div class="sub">{dados['erros']} erro(s), {dados['avisos']} aviso(s) · {html.escape(nome_figma)} × {html.escape(nome_app)} ·
+<div class="sub">{dados['erros']} erro(s), {dados['avisos']} aviso(s), {dados['dados']} dado(s) do cenário · {html.escape(nome_figma)} × {html.escape(nome_app)} ·
 {i['componentes_figma']} componentes no Figma, {i['componentes_app']} no app · {i['tempo_s']} s · {dados['data']}</div>
 <div class="telas">
 <figure><figcaption>Figma (referência)</figcaption><img src="data:image/jpeg;base64,{_b64(fig)}"></figure>

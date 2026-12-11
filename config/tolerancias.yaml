@@ -32,7 +32,7 @@ secao:
   aviso_ate_px: 8       # seção deslocada até isso é só aviso (não reprova)
 
 # Tipos que reprovam a tela; os outros aparecem como aviso
-reprova_se: [removido, novo, deslocado, tamanho, cor, conteudo, texto, secao_deslocada]
+reprova_se: [removido, novo, deslocado, tamanho, cor, conteudo, texto, estilo, estrutura, secao_deslocada]
 
 # Regiões a ignorar, [x, y, largura, altura] em pixels do PNG do Figma (ex.: um relógio, dados dinâmicos)
 ignorar_regioes: []
@@ -42,3 +42,14 @@ texto:
   comparar: true
   ignorar_maiusculas: false   # true: "Entrar" e "ENTRAR" contam como iguais
   confianca_min: 0.3          # leitura menos confiável que isso (dos dois lados) não reprova
+
+# Erro × dado do cenário real. O Figma traz dados de exemplo; o app, dados reais.
+dinamico:
+  ativo: true
+  textos: true              # e-mail, valores, datas, horas, números e nomes podem mudar (o estilo é conferido)
+  listas: true              # listas com dados podem ter outros itens e outra quantidade (a estrutura é conferida)
+  tamanho_letra_pct: 22     # diferença tolerada no tamanho da letra de um dado
+  alinhamento_px: 8         # diferença tolerada no alinhamento de um dado
+
+# Regiões dinâmicas [x, y, largura, altura] no PNG do Figma: conteúdo diferente vira dado (não reprova).
+regioes_dinamicas: []

@@ -29,9 +29,12 @@ function toast(msg, erro = false) {
 }
 
 const CORES = { removido: "#dc2828", novo: "#a03cc8", deslocado: "#ff8c00", secao_deslocada: "#e0a800", tamanho: "#0078dc",
-                cor: "#dc00a0", conteudo: "#6e9600", texto: "#5a5a5a" };
+                cor: "#dc00a0", conteudo: "#6e9600", texto: "#5a5a5a", estilo: "#d2691e", estrutura: "#a0143c",
+                dado: "#8a96a3" };
 const ROTULOS = { removido: "Removido", novo: "Novo", deslocado: "Deslocado", secao_deslocada: "Seção deslocada",
-                  tamanho: "Tamanho", cor: "Cor", conteudo: "Conteúdo", texto: "Texto" };
+                  tamanho: "Tamanho", cor: "Cor", conteudo: "Conteúdo", texto: "Texto", estilo: "Estilo do dado",
+                  estrutura: "Estrutura da lista", dado: "Dado do cenário" };
+const CHIP = { erro: "reprova", aviso: "aviso", info: "dado" };
 
 // ---------- abas ----------
 $$(".aba").forEach((b) => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
@@ -141,25 +144,29 @@ const paineis = { figma: $("#painel-figma"), app: $("#painel-app") };
 
 function mostrar(r) {
   atual = r; selecionado = null;
-  regioes = r.ignorar.map((x) => [...x]); regioesMudaram = false;
+  regioes = r.ignorar.map((x) => [...x]); dinamicas = (r.dinamicas || []).map((x) => [...x]); regioesMudaram = false;
   $("#vazio").classList.add("oculto");
   $("#visores").classList.remove("oculto"); $("#lateral").classList.remove("oculto");
 
   const v = $("#veredito");
   v.className = "veredito " + (r.aprovado ? "ok" : "nok");
   v.innerHTML = `<div class="titulo">${r.aprovado ? "✔ APROVADO" : "✘ REPROVADO"}</div>
-    <div class="sub">${r.erros} erro(s) · ${r.avisos} aviso(s) · ${r.info.tempo_s ?? "?"} s</div>
+    <div class="sub">${r.erros} erro(s) · ${r.avisos} aviso(s) · ${r.dados ?? 0} dado(s) do cenário · ${r.info.tempo_s ?? "?"} s</div>
     <div class="sub" title="${esc(r.figma.nome)} × ${esc(r.app.nome)}">${esc(r.figma.nome)} × ${esc(r.app.nome)}</div>`;
 
-  const lista = $("#lista");
-  lista.innerHTML = r.divergencias.length ? r.divergencias.map((d) => `
+  const item = (d) => `
     <li data-n="${d.numero}">
-      <span class="num" style="background:${CORES[d.tipo]}">${d.numero}</span>
-      <div><div class="item-tipo" style="color:${CORES[d.tipo]}">${ROTULOS[d.tipo] || d.tipo}
-        <span class="chip ${d.severidade}">${d.severidade === "erro" ? "reprova" : "aviso"}</span></div>
+      <span class="num" style="background:${CORES[d.tipo] || "#666"}">${d.numero}</span>
+      <div><div class="item-tipo" style="color:${CORES[d.tipo] || "#666"}">${ROTULOS[d.tipo] || d.tipo}
+        <span class="chip ${d.severidade}">${CHIP[d.severidade] || d.severidade}</span></div>
         <div class="item-desc">${esc(d.descricao)}</div></div>
-    </li>`).join("") : `<li class="vazia">Nenhuma divergência: a tela do app segue o Figma.</li>`;
-  $$("li[data-n]", lista).forEach((li) => li.addEventListener("click", () => selecionar(+li.dataset.n, true)));
+    </li>`;
+  const problemas = r.divergencias.filter((d) => d.severidade !== "info"), dados = r.divergencias.filter((d) => d.severidade === "info");
+  $("#lista").innerHTML = problemas.length ? problemas.map(item).join("")
+    : `<li class="vazia">Nenhum erro: a tela do app segue o Figma${dados.length ? " (só mudaram dados do cenário)" : ""}.</li>`;
+  $("#lista-dados").innerHTML = dados.map(item).join("");
+  $("#titulo-dados").classList.toggle("oculto", !dados.length);
+  $$("#lista li[data-n], #lista-dados li[data-n]").forEach((li) => li.addEventListener("click", () => selecionar(+li.dataset.n, true)));
 
   for (const fmt of ["html", "json", "zip"]) $("#exp-" + fmt).href = comToken(`/api/relatorio/${r.id}.${fmt}`);
 
@@ -189,7 +196,7 @@ function desenhar() {
     if (lado === "figma") s += `<g id="camada-regioes"></g>`;
     for (const d of atual.divergencias) {
       const c = caixaDe(d, lado); if (!c) continue;
-      const [x, y, w, h] = c, cor = CORES[d.tipo];
+      const [x, y, w, h] = c, cor = CORES[d.tipo] || "#666";
       const ty = y - tam - 2 > 0 ? y - tam - 2 : y + h + 2;
       const largEt = tam * (0.75 + 0.55 * String(d.numero).length);
       s += `<g class="grupo-div" data-n="${d.numero}">
@@ -209,7 +216,7 @@ function selecionar(n, focar) {
   selecionado = selecionado === n && !focar ? null : n;
   marcarSelecao();
   if (selecionado == null) return;
-  const li = $(`#lista li[data-n="${n}"]`); li && li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  const li = $(`li[data-n="${n}"]`); li && li.scrollIntoView({ block: "nearest", behavior: "smooth" });
   if (focar) {
     const d = atual.divergencias.find((x) => x.numero === n);
     const lado = caixaDe(d, "figma") ? "figma" : "app", [x, y, w, h] = caixaDe(d, lado), W = atual[lado].largura;
@@ -219,7 +226,7 @@ function selecionar(n, focar) {
   }
 }
 function marcarSelecao() {
-  $$("#lista li[data-n]").forEach((li) => li.classList.toggle("sel", +li.dataset.n === selecionado));
+  $$("#lista li[data-n], #lista-dados li[data-n]").forEach((li) => li.classList.toggle("sel", +li.dataset.n === selecionado));
   for (const lado of ["figma", "app"]) {
     const svg = $("svg", paineis[lado]);
     svg.classList.toggle("foco", selecionado != null);
@@ -277,7 +284,7 @@ for (const [lado, p] of Object.entries(paineis)) {
 
   p.addEventListener("mousedown", (e) => {
     if (!atual || e.button !== 0) return;
-    if (modoRegiao && lado === "figma") return iniciarRegiao(e);
+    if (modoRegiao && lado === "figma") return iniciarRegiao(e, modoRegiao === "dinamica" ? dinamicas : regioes);
     const x0 = e.clientX, y0 = e.clientY, u0 = visao.u, v0 = visao.v;
     const s = escalaBase(lado) * visao.z, W = atual[lado].largura;
     let moveu = false;
@@ -294,22 +301,28 @@ for (const [lado, p] of Object.entries(paineis)) {
   });
 }
 
-// ---------- regiões a ignorar (desenhadas na tela do Figma) ----------
-let modoRegiao = false, regioes = [], regioesMudaram = false;
-$("#btn-regiao").addEventListener("click", () => {
-  modoRegiao = !modoRegiao;
-  $("#btn-regiao").classList.toggle("ligado", modoRegiao);
-  paineis.figma.classList.toggle("desenhar", modoRegiao);
-  if (modoRegiao) toast("Arraste na tela do Figma para marcar a área a ignorar");
-});
+// ---------- regiões desenhadas na tela do Figma ----------
+// "ignorar": nada ali é comparado. "dinamica": o conteúdo é dado do cenário (pode mudar), mas cor e posição contam.
+let modoRegiao = null, regioes = [], dinamicas = [], regioesMudaram = false;
+function trocarModo(modo) {
+  modoRegiao = modoRegiao === modo ? null : modo;
+  $("#btn-regiao").classList.toggle("ligado", modoRegiao === "ignorar");
+  $("#btn-dinamica").classList.toggle("ligado", modoRegiao === "dinamica");
+  $("#btn-dinamica").classList.toggle("azul", modoRegiao === "dinamica");
+  paineis.figma.classList.toggle("desenhar", !!modoRegiao);
+  if (modoRegiao === "ignorar") toast("Arraste na tela do Figma para marcar a área a ignorar");
+  if (modoRegiao === "dinamica") toast("Arraste na tela do Figma sobre o conteúdo que muda com os dados (nome, saldo, lista…)");
+}
+$("#btn-regiao").addEventListener("click", () => trocarModo("ignorar"));
+$("#btn-dinamica").addEventListener("click", () => trocarModo("dinamica"));
 function pontoImagem(e) {
   const p = paineis.figma, r = p.getBoundingClientRect(), W = atual.figma.largura, s = escalaBase("figma") * visao.z;
   return [visao.u * W + (e.clientX - r.left - p.clientWidth / 2) / s, visao.v * W + (e.clientY - r.top - p.clientHeight / 2) / s];
 }
-function iniciarRegiao(e) {
+function iniciarRegiao(e, alvo) {
   const [x0, y0] = pontoImagem(e);
   const nova = [x0, y0, 0, 0];
-  regioes.push(nova);
+  alvo.push(nova);
   const mover = (ev) => {
     const [x, y] = pontoImagem(ev);
     nova[0] = Math.min(x, x0); nova[1] = Math.min(y, y0); nova[2] = Math.abs(x - x0); nova[3] = Math.abs(y - y0);
@@ -318,7 +331,7 @@ function iniciarRegiao(e) {
   const soltar = (ev) => {
     mover(ev);                                       // a posição em que o botão foi solto também conta
     removeEventListener("mousemove", mover); removeEventListener("mouseup", soltar);
-    if (nova[2] < 6 || nova[3] < 6) regioes.pop();
+    if (nova[2] < 6 || nova[3] < 6) alvo.pop();
     else { for (let i = 0; i < 4; i++) nova[i] = Math.round(nova[i]); regioesMudaram = true; }
     desenharRegioes();
   };
@@ -326,25 +339,28 @@ function iniciarRegiao(e) {
 }
 function desenharRegioes() {
   const camada = $("#camada-regioes");
-  if (camada) camada.innerHTML = regioes.map(([x, y, w, h]) => `<rect class="regiao" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("");
+  const ret = (cls) => ([x, y, w, h]) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  if (camada) camada.innerHTML = regioes.map(ret("regiao")).join("") + dinamicas.map(ret("regiao dinamica")).join("");
   const caixa = $("#regioes");
-  caixa.classList.toggle("oculto", !regioes.length && !regioesMudaram);
-  $("#regioes-lista").innerHTML = regioes.map((r, i) =>
-    `<li><span>Região ${i + 1}: ${r[2]}×${r[3]} px em (${r[0]}, ${r[1]})</span><button data-i="${i}" title="Remover">✕</button></li>`).join("");
-  $$("#regioes-lista button").forEach((b) => b.addEventListener("click", () => { regioes.splice(+b.dataset.i, 1); regioesMudaram = true; desenharRegioes(); }));
+  caixa.classList.toggle("oculto", !regioes.length && !dinamicas.length && !regioesMudaram);
+  const linha = (tipo, nome) => (r, i) =>
+    `<li class="${tipo}"><span>${nome} ${i + 1}: ${r[2]}×${r[3]} px em (${r[0]}, ${r[1]})</span><button data-t="${tipo}" data-i="${i}" title="Remover">✕</button></li>`;
+  $("#regioes-lista").innerHTML = regioes.map(linha("ign", "Ignorada")).join("") + dinamicas.map(linha("din", "Dinâmica")).join("");
+  $$("#regioes-lista button").forEach((b) => b.addEventListener("click", () => {
+    (b.dataset.t === "din" ? dinamicas : regioes).splice(+b.dataset.i, 1); regioesMudaram = true; desenharRegioes(); }));
   $("#btn-refazer").disabled = !regioesMudaram;
 }
 $("#btn-refazer").addEventListener("click", async () => {
   const id = atual.id;
   await rodar(() => api(`/api/comparar/${id}/refazer`, { method: "POST", headers: { "Content-Type": "application/json" },
-                                                         body: JSON.stringify({ ignorar: regioes }) }), "Recomparando…");
+                                                         body: JSON.stringify({ ignorar: regioes, dinamicas }) }), "Recomparando…");
 });
 $("#btn-regioes-padrao").addEventListener("click", async () => {
   try {
     const c = await api("/api/config");
     await api("/api/config", { method: "PUT", headers: { "Content-Type": "application/json" },
-                               body: JSON.stringify({ ...c.atual, ignorar_regioes: regioes }) });
-    toast("Regiões salvas: serão ignoradas em todas as comparações");
+                               body: JSON.stringify({ ...c.atual, ignorar_regioes: regioes, regioes_dinamicas: dinamicas }) });
+    toast("Regiões salvas: valem para todas as comparações");
   } catch (e) { toast(e.message, true); }
 });
 
@@ -398,7 +414,7 @@ async function acompanharLote(id, total) {
     <td>${i.estado === "rodando" ? '<span class="selo rodando">comparando…</span>'
         : i.estado === "ok" ? `<span class="selo ${i.aprovado ? "ok" : "nok"}">${i.aprovado ? "APROVADO" : "REPROVADO"}</span>`
         : `<span class="selo nok">${esc(i.erro)}</span>`}</td>
-    <td>${i.erros ?? ""}</td><td>${i.avisos ?? ""}</td>
+    <td>${i.erros ?? ""}</td><td>${i.avisos ?? ""}</td><td>${i.dados ?? ""}</td>
     <td>${i.id ? `<button class="btn fantasma pequeno" data-id="${i.id}">Abrir</button>` : ""}</td></tr>`).join("");
   $$("#lote-linhas button").forEach((b) => b.addEventListener("click", async () => {
     abrirAba("comparar"); $("#aviso-exemplo").classList.add("oculto");
@@ -419,6 +435,12 @@ const CAMPOS = [
     ["texto.comparar", "Comparar textos (OCR)", "Lê os textos que mudaram e compara Figma × app.", "bool"],
     ["texto.ignorar_maiusculas", "Ignorar maiúsculas", "“Entrar” e “ENTRAR” contam como iguais.", "bool"],
     ["texto.confianca_min", "Confiança mínima da leitura", "Leitura menos confiável que isso não reprova."]]],
+  ["Dados do cenário", [
+    ["dinamico.ativo", "Separar erro de dado do cenário", "Nome, e-mail, valores e itens de lista diferentes do Figma não reprovam (o estilo continua sendo conferido).", "bool"],
+    ["dinamico.textos", "Textos de dados", "Reconhece e-mail, valores, datas, horas, telefones, números e nomes próprios.", "bool"],
+    ["dinamico.listas", "Listas com outros itens", "Confere só a estrutura das linhas (ícone, alinhamento, tamanho do texto).", "bool"],
+    ["dinamico.tamanho_letra_pct", "Diferença de tamanho da letra (%)", "Dado com letra maior ou menor que isso reprova."],
+    ["dinamico.alinhamento_px", "Alinhamento do dado (px)", "Dado desalinhado mais que isso reprova."]]],
   ["Seções deslocadas", [
     ["secao.min_componentes", "Componentes para formar seção", "Quantos componentes andando juntos viram uma seção."],
     ["secao.aviso_ate_px", "Só aviso até (px)", "Seção deslocada até esse valor é aviso, não reprova."]]],
@@ -434,7 +456,7 @@ async function carregarConfig() {
   try {
     const c = await api("/api/config"); configAtual = c.atual;
     $("#form-config").innerHTML = CAMPOS.map(([grupo, campos]) => `<fieldset><legend>${grupo}</legend>${campos.map(([ch, rot, aj, tipo]) => {
-      const v = pegar(c.atual, ch), p = pegar(c.padrao, ch), id = "cfg-" + ch.replace(".", "-");
+      const v = pegar(c.atual, ch), p = pegar(c.padrao, ch), id = "cfg-" + ch.replaceAll(".", "-");
       return `<div class="campo"><label for="${id}">${rot}</label>${tipo === "bool"
         ? `<input type="checkbox" id="${id}" data-ch="${ch}" ${v ? "checked" : ""}>`
         : `<input type="number" step="any" id="${id}" data-ch="${ch}" value="${v ?? ""}">`}
