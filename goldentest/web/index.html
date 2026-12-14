@@ -82,10 +82,14 @@
 
     <aside class="lateral oculto" id="lateral">
       <div class="veredito" id="veredito"></div>
-      <div class="lista-titulo">Erros e avisos</div>
-      <ol class="lista" id="lista"></ol>
-      <div class="lista-titulo dados oculto" id="titulo-dados">Dados do cenário <small>— não reprovam</small></div>
-      <ol class="lista" id="lista-dados"></ol>
+      <div class="abas-lista" role="tablist" aria-label="Divergências">
+        <button class="aba-lista ativa" role="tab" aria-selected="true" aria-controls="lista" data-lista="erros"
+                title="Erros reprovam a tela; avisos não">Erros e avisos <span class="contagem" id="cont-erros">0</span></button>
+        <button class="aba-lista" role="tab" aria-selected="false" aria-controls="lista-dados" data-lista="dados"
+                title="Nome, e-mail, valores e itens de lista que mudaram com os dados do app: não reprovam">Dados do cenário <span class="contagem" id="cont-dados">0</span></button>
+      </div>
+      <ol class="lista" id="lista" role="tabpanel"></ol>
+      <ol class="lista oculto" id="lista-dados" role="tabpanel"></ol>
       <div class="regioes oculto" id="regioes">
         <div class="lista-titulo">Regiões marcadas</div>
         <ul id="regioes-lista"></ul>

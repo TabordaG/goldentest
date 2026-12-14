@@ -12,10 +12,10 @@ from pathlib import Path
 import cv2
 
 # Uma paleta só para os tipos (a interface usa os mesmos tons, em web/app.js)
-CORES_HEX = {
-    "removido": "#dc2626", "novo": "#9333ea", "deslocado": "#ea580c", "secao_deslocada": "#ca8a04",
-    "tamanho": "#2563eb", "cor": "#db2777", "conteudo": "#65a30d", "texto": "#475569",
-    "estilo": "#0d9488", "estrutura": "#be123c", "dado": "#94a3b8",
+CORES_HEX = {   # tom 600 das cores complementares do TrustDS (o mesmo de web/app.js)
+    "removido": "#DC2626", "novo": "#7C3AED", "deslocado": "#EA580C", "secao_deslocada": "#CA8A04",
+    "tamanho": "#2563EB", "cor": "#DB2777", "conteudo": "#63991D", "texto": "#45556C",
+    "estilo": "#0D9488", "estrutura": "#9D174D", "dado": "#8394AC",
 }
 CORES = {t: ((int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16)), h) for t, h in CORES_HEX.items()}  # (BGR, hex)
 ROTULOS = {"removido": "Removido", "novo": "Novo", "deslocado": "Deslocado", "secao_deslocada": "Seção deslocada",
@@ -122,15 +122,16 @@ def _b64(img):
 
 # ---------------- HTML ----------------
 CSS = """
-:root{--fundo:#f4f5f7;--cartao:#fff;--borda:#e2e5ea;--texto:#1c2230;--fraco:#667085;--ouro:#c8961e;
- --ok:#1f9d55;--ok-claro:#e3f5ea;--erro:#d93025;--erro-claro:#fde8e7;--aviso:#b7791f;--aviso-claro:#fff4dc;--raio:10px;
- --sombra:0 1px 2px #0000000f,0 2px 8px #0000000a}
+:root{--fundo:#F1F5F9;--cartao:#fff;--borda:#E2E8F0;--texto:#0F172B;--fraco:#62748E;--topo:#003330;--logo:#FACC15;
+ --sutil:#F8FAFC;--linha:#F1F5F9;--acento:#007535;
+ --ok:#007535;--ok-claro:#E6F1EB;--erro:#DC2626;--erro-claro:#FEF2F2;--aviso:#A16207;--aviso-claro:#FEFCE8;--raio:10px;
+ --sombra:0 1px 2px #0f172b0f,0 2px 8px #0f172b0a}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--texto);background:var(--fundo)}
 .ic{fill:currentColor;flex:none;vertical-align:middle}
-.topo{background:#161b26;color:#fff;padding:0 32px;height:54px;display:flex;align-items:center;gap:10px}
-.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--ouro);color:#fff}
-.topo b{font-size:16px} .topo span{color:#b4bccb;font-size:13px} .topo .data{margin-left:auto}
+.topo{background:var(--topo);color:#fff;padding:0 32px;height:54px;display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--logo);color:var(--topo)}
+.topo b{font-size:16px} .topo span{color:#C8E3D4;font-size:13px} .topo .data{margin-left:auto}
 main{max-width:1240px;margin:0 auto;padding:28px 32px 48px}
 .cab{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
 h1{font-size:24px;margin:0 0 2px} h2{font-size:15px;margin:0}
@@ -157,15 +158,15 @@ h1{font-size:24px;margin:0 0 2px} h2{font-size:15px;margin:0}
 .tipo{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .chip{font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px}
 .chip.erro{background:var(--erro-claro);color:var(--erro)} .chip.aviso{background:var(--aviso-claro);color:var(--aviso)}
-.chip.info{background:#eef0f3;color:var(--fraco)}
+.chip.info{background:var(--linha);color:var(--fraco)}
 .div .titulo{font-weight:600;margin:6px 0 0 30px}
 .det{display:grid;grid-template-columns:auto 1fr;margin:8px 0 0 30px;font-size:13px;border:1px solid var(--borda);border-radius:8px;overflow:hidden}
-.det>div{padding:5px 10px;border-bottom:1px solid #eef0f3;margin-bottom:-1px;overflow-wrap:anywhere}
-.det .k{font-weight:600;color:var(--fraco);background:#f8f9fb} .det .inteira{grid-column:1/-1}
+.det>div{padding:5px 10px;border-bottom:1px solid var(--linha);margin-bottom:-1px;overflow-wrap:anywhere}
+.det .k{font-weight:600;color:var(--fraco);background:var(--sutil)} .det .inteira{grid-column:1/-1}
 details.med{margin:8px 0 0 30px;font-size:12.5px}
 details.med summary{cursor:pointer;color:var(--fraco)}
 details.med table{border-collapse:collapse;margin-top:6px;width:100%}
-details.med td{padding:3px 8px;border-bottom:1px solid #eef0f3;vertical-align:top;overflow-wrap:anywhere}
+details.med td{padding:3px 8px;border-bottom:1px solid var(--linha);vertical-align:top;overflow-wrap:anywhere}
 details.med td:first-child{color:var(--fraco);white-space:nowrap;width:1%}
 .vazia{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:16px;color:var(--fraco);
  display:flex;gap:8px;align-items:center}
@@ -173,13 +174,13 @@ details.med td:first-child{color:var(--fraco);white-space:nowrap;width:1%}
 .resumo{width:100%;border-collapse:collapse;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);
  overflow:hidden;box-shadow:var(--sombra);margin-bottom:36px}
 .resumo th,.resumo td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--borda)}
-.resumo th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--fraco);background:#f8f9fb}
-.resumo a{color:var(--texto);font-weight:600;text-decoration:none} .resumo a:hover{color:var(--ouro)}
+.resumo th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--fraco);background:var(--sutil)}
+.resumo a{color:var(--texto);font-weight:600;text-decoration:none} .resumo a:hover{color:var(--acento)}
 .selo{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:2px 10px 2px 6px;border-radius:10px}
 .selo.ok{background:var(--ok-claro);color:var(--ok)} .selo.nok{background:var(--erro-claro);color:var(--erro)}
 .secao-tela{padding-top:28px;border-top:1px solid var(--borda);margin-top:12px}
 main>.secao-tela:first-child{border-top:0;padding-top:0;margin-top:0}
-.voltar{font-size:12.5px;color:var(--fraco);text-decoration:none} .voltar:hover{color:var(--ouro)}
+.voltar{font-size:12.5px;color:var(--fraco);text-decoration:none} .voltar:hover{color:var(--acento)}
 @media (max-width:1000px){.corpo{grid-template-columns:1fr}.tela img{width:100%}.telas>*{flex:1}}
 @media print{body{background:#fff}.topo{-webkit-print-color-adjust:exact;print-color-adjust:exact}.secao-tela{break-before:page}}
 """
