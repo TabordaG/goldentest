@@ -56,9 +56,9 @@ const ic = (nome, tam = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${tam
 $$("[data-ic]").forEach((el) => el.insertAdjacentHTML("afterbegin", ic(el.dataset.ic, +el.dataset.tam || 18)));
 
 // Mesma paleta do relatório (relatorio.py, CORES_HEX)
-const CORES = { removido: "#dc2626", novo: "#9333ea", deslocado: "#ea580c", secao_deslocada: "#ca8a04", tamanho: "#2563eb",
-                cor: "#db2777", conteudo: "#65a30d", texto: "#475569", estilo: "#0d9488", estrutura: "#be123c",
-                dado: "#94a3b8" };
+const CORES = { removido: "#DC2626", novo: "#7C3AED", deslocado: "#EA580C", secao_deslocada: "#CA8A04", tamanho: "#2563EB",
+                cor: "#DB2777", conteudo: "#63991D", texto: "#45556C", estilo: "#0D9488", estrutura: "#9D174D",
+                dado: "#8394AC" };
 const ROTULOS = { removido: "Removido", novo: "Novo", deslocado: "Deslocado", secao_deslocada: "Seção deslocada",
                   tamanho: "Tamanho", cor: "Cor", conteudo: "Conteúdo", texto: "Texto", estilo: "Estilo do dado",
                   estrutura: "Estrutura da lista", dado: "Dado do cenário" };
@@ -255,8 +255,10 @@ function mostrar(r) {
   const problemas = r.divergencias.filter((d) => d.severidade !== "info"), dados = r.divergencias.filter((d) => d.severidade === "info");
   $("#lista").innerHTML = problemas.length ? problemas.map(item).join("")
     : `<li class="vazia">Nenhum erro: a tela do app segue o Figma${dados.length ? " (só mudaram dados do cenário)" : ""}.</li>`;
-  $("#lista-dados").innerHTML = dados.map(item).join("");
-  $("#titulo-dados").classList.toggle("oculto", !dados.length);
+  $("#lista-dados").innerHTML = dados.length ? dados.map(item).join("")
+    : '<li class="vazia">Nenhum dado do cenário mudou nesta tela.</li>';
+  $("#cont-erros").textContent = problemas.length; $("#cont-dados").textContent = dados.length;
+  trocarLista("erros");
   $$("#lista li[data-n], #lista-dados li[data-n]").forEach((li) => {
     const n = +li.dataset.n;
     $(".lupa", li).addEventListener("click", (e) => {
@@ -320,11 +322,20 @@ function desenhar() {
   marcarSelecao();
 }
 
+// abas da lateral: "erros" (erros e avisos) ou "dados" (dados do cenário)
+function trocarLista(qual) {
+  $$(".aba-lista").forEach((b) => { const sim = b.dataset.lista === qual; b.classList.toggle("ativa", sim); b.setAttribute("aria-selected", sim); });
+  $("#lista").classList.toggle("oculto", qual !== "erros");
+  $("#lista-dados").classList.toggle("oculto", qual !== "dados");
+}
+$$(".aba-lista").forEach((b) => b.addEventListener("click", () => trocarLista(b.dataset.lista)));
+
 function selecionar(n, focar) {
   selecionado = selecionado === n && !focar ? null : n;
   marcarSelecao();
   if (selecionado == null) return;
   const li = $(`li[data-n="${n}"]`);
+  if (li) trocarLista(li.closest("#lista-dados") ? "dados" : "erros");   // caixa clicada na imagem: abre a aba certa
   if (li) { abrirItem(li, true); li.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   if (focar) {
     const d = atual.divergencias.find((x) => x.numero === n);
